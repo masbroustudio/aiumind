@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-004",
+  "type": "chore",
+  "description": "Add pre-commit config, GitHub Actions CI workflow, and final commit",
+  "status": "completed",
+  "steps": [
+    "Create .pre-commit-config.yaml at repo root with: (1) ruff hook (ruff-pre-commit) for linting and formatting Python in backend/. (2) black hook for Python formatting in backend/. (3) eslint via local hook running 'pnpm lint' in frontend/. (4) prettier via local hook for frontend/ formatting.",
+    "Create .github/workflows/ci.yml: Trigger on push to main and on pull_request. Jobs: (1) 'backend-lint' - checkout, setup python 3.11, install uv, cd backend, uv venv, uv pip install -e '.[dev]', run ruff check ., run pyright. (2) 'frontend-lint' - checkout, setup node 22, install pnpm, cd frontend, pnpm install, pnpm lint, pnpm exec tsc --noEmit.",
+    "Create a root README.md with: project title 'aiumind', brief description ('Full-stack AI-powered knowledge management app'), sections for Prerequisites, Quick Start (backend + frontend dev commands), Project Structure (monorepo layout), and links to docs/.",
+    "Stage all new files and commit with message 'feat: phase 0 - monorepo scaffolding with FastAPI backend and Next.js frontend'"
+  ],
+  "acceptance_criteria": [
+    ".pre-commit-config.yaml exists with ruff, black, eslint, prettier hooks",
+    ".github/workflows/ci.yml exists with backend-lint and frontend-lint jobs triggered on PR",
+    "README.md exists at root with aiumind branding and setup instructions",
+    "All changes are committed to the feat/phase-0-scaffolding branch"
+  ],
+  "verification": [
+    "Run: cat /projects/sandbox/aiumind/.github/workflows/ci.yml to confirm valid YAML",
+    "Run: cat /projects/sandbox/aiumind/.pre-commit-config.yaml to confirm valid config",
+    "Run: cd /projects/sandbox/aiumind && git status to confirm clean working tree",
+    "Run: cd /projects/sandbox/aiumind && git log --oneline -3 to confirm the commit exists"
+  ],
+  "blocked_reason": null,
+  "findings": "All three files created and validated. YAML files confirmed valid via pyyaml parser. Committed alongside the FEAT-001 status update that was left unstaged by a prior agent. Working tree is clean."
+}

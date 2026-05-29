@@ -1,0 +1,40 @@
+{
+  "project_type": "Full-stack app: Python FastAPI backend + Next.js 15 frontend",
+  "language": "Python 3.11 (backend), TypeScript (frontend)",
+  "build_system": "uv + hatchling (backend), pnpm + Next.js (frontend)",
+  "test_framework": "pytest with httpx AsyncClient and mock patterns (backend), no test runner configured yet (frontend)",
+  "build_command": "cd backend && source .venv/bin/activate && python -m py_compile app/main.py; cd ../frontend && pnpm build",
+  "test_command": "cd backend && source .venv/bin/activate && pytest tests/ -v",
+  "verification_instructions": "1. Run backend tests: cd backend && source .venv/bin/activate && pytest tests/ -v. 2. Type-check frontend: cd frontend && pnpm exec tsc --noEmit. 3. Build frontend: cd frontend && pnpm build.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Backend: cd backend && source .venv/bin/activate && uv pip install -e '.[dev]'. Frontend: cd frontend && pnpm install.",
+  "environment_constraints": "No Docker daemon available (cannot run Redis/Postgres). Mock Redis in tests. OPEN_INTERNET network mode (can install packages). Python 3.11, Node 22, pnpm available.",
+  "contribution_requirements": "Use ruff for linting, pyright for type checking. Backend uses async/await patterns throughout. Frontend uses React Query for data fetching, shadcn/ui components.",
+  "key_patterns": {
+    "backend_service_pattern": "Services in app/services/ contain business logic, repos in app/repositories/ handle DB queries. API routes in app/api/v1/ use FastAPI Depends for DI.",
+    "backend_model_pattern": "SQLAlchemy 2.0 declarative models in app/models/ with Mapped columns. All models imported in app/models/__init__.py.",
+    "backend_config_pattern": "Pydantic Settings in app/core/config.py, env vars loaded from .env file.",
+    "backend_test_pattern": "Tests use httpx AsyncClient with ASGITransport, mock DB sessions and services with unittest.mock.patch. Auth via fake user + JWT token in headers.",
+    "frontend_api_pattern": "API functions in src/lib/*.ts use apiFetch helper (handles auth refresh). Hooks in src/hooks/ wrap React Query.",
+    "frontend_component_pattern": "shadcn/ui components in src/components/ui/. Feature components in src/components/{feature}/. Pages in src/app/(app)/.",
+    "embedding_service_pattern": "Abstract base class with concrete implementations (Gemini, Local). Factory function get_embedding_service() with module-level singleton."
+  },
+  "relevant_files": [
+    "backend/app/core/config.py",
+    "backend/app/main.py",
+    "backend/app/api/deps.py",
+    "backend/app/services/embedding.py",
+    "backend/app/models/__init__.py",
+    "backend/app/models/user_settings.py",
+    "backend/pyproject.toml",
+    "backend/tests/test_nodes.py",
+    "frontend/src/lib/api-client.ts",
+    "frontend/src/lib/nodes.ts",
+    "frontend/src/hooks/use-nodes.ts",
+    "frontend/src/app/(app)/nodes/[id]/page.tsx",
+    "frontend/src/app/(app)/dashboard/page.tsx",
+    "frontend/src/components/nodes/node-form-sheet.tsx",
+    "frontend/package.json"
+  ],
+  "directory_structure": "backend/app/api/v1/ (routes), backend/app/services/ (business logic), backend/app/repositories/ (DB), backend/app/models/ (SQLAlchemy), backend/app/schemas/ (Pydantic), backend/app/core/ (config, db). frontend/src/app/(app)/ (pages), frontend/src/components/ (UI), frontend/src/hooks/ (React Query), frontend/src/lib/ (API fns)."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend: Chat models, migration, schemas, repository, RAG service, and chat API endpoints. This feature implements the full backend for Phase 6: chat_threads and chat_messages models, Alembic migration 005, Pydantic schemas for threads/messages/SSE events, a chat repository for CRUD, a RAG chat service that orchestrates retrieval + LLM streaming, and the /chat/* API endpoints (thread CRUD + /chat/stream SSE).",
+  "status": "completed",
+  "steps": [
+    "1. Add CHAT_MEMORY_TURNS config to backend/app/core/config.py (default 8) - this controls how many recent messages to include as conversation history",
+    "2. Add RAG prompt templates to backend/app/services/llm/prompts.py: RAG_SYSTEM (knowledge assistant, cite in brackets, context-only answers) and RAG_USER (context + history + question template)",
+    "3. Create backend/app/models/chat_thread.py - ChatThread model with id(UUID PK), user_id(UUID FK users), title(TEXT default 'New chat'), created_at(TIMESTAMPTZ), updated_at(TIMESTAMPTZ). Follow the pattern in backend/app/models/node.py using Mapped[T] with mapped_column.",
+    "4. Create backend/app/models/chat_message.py - ChatMessage model with id(UUID PK), thread_id(UUID FK chat_threads ON DELETE CASCADE), role(TEXT: user|assistant|system), content(TEXT), provider(TEXT nullable), model(TEXT nullable), cited_node_ids(UUID[] default []), tokens_in(INT nullable), tokens_out(INT nullable), created_at(TIMESTAMPTZ). Use ARRAY(sa.Uuid) for cited_node_ids.",
+    "5. Register new models in backend/app/models/__init__.py - add imports for ChatThread and ChatMessage",
+    "6. Create Alembic migration backend/alembic/versions/005_chat_tables.py - down_revision='004_usage_events', creates chat_threads and chat_messages tables with indexes (ix_chat_threads_user_id, ix_chat_messages_thread_id, ix_chat_messages_created_at). Follow the raw SQL pattern used in 004_usage_events_table.py.",
+    "7. Create backend/app/schemas/chat.py - Pydantic models: ThreadCreate(title optional), ThreadResponse(id, title, created_at, updated_at), ThreadListResponse(threads list), MessageResponse(id, thread_id, role, content, provider, model, cited_node_ids, tokens_in, tokens_out, created_at), ThreadDetailResponse(thread + messages list), ChatStreamRequest(thread_id UUID optional, question str, preferred_provider optional)",
+    "8. Create backend/app/repositories/chat.py - async functions: create_thread(db, user_id, title), get_threads(db, user_id), get_thread_by_id(db, thread_id, user_id), delete_thread(db, thread_id, user_id), create_message(db, thread_id, role, content, provider, model, cited_node_ids, tokens_in, tokens_out), get_messages(db, thread_id, limit, offset), get_recent_messages(db, thread_id, limit) for memory window",
+    "9. Create backend/app/services/chat.py - ChatService class with method stream_answer(db, user_id, question, thread_id_or_none) that: (a) creates thread if thread_id is None, (b) persists user message, (c) embeds question via EmbeddingService, (d) runs semantic search on node_chunks via chunk_repo.semantic_search (returns node_id, content, score), (e) filters by RAG_MIN_SCORE, (f) assembles context block with node titles (fetched from Node model) for citations, (g) loads last CHAT_MEMORY_TURNS messages from thread, (h) composes messages array [system=RAG_SYSTEM, user=RAG_USER.format(context, history, question)], (i) calls LLMRouter.stream(), (j) yields SSE events (meta, tokens, citations, done), (k) after stream completes persists assistant message with cited_node_ids and usage. Returns an AsyncIterator[str] of SSE-formatted lines.",
+    "10. Create backend/app/api/v1/chat.py - APIRouter with endpoints: GET /threads (list user threads), POST /threads (create thread), GET /threads/{thread_id} (get thread with messages), DELETE /threads/{thread_id} (delete thread), POST /stream (SSE streaming RAG answer). All endpoints require get_current_user. The /stream endpoint returns StreamingResponse with media_type='text/event-stream'.",
+    "11. Register the chat router in backend/app/main.py - import and include_router with prefix='/api/v1/chat', tags=['chat']",
+    "12. Create backend/tests/test_chat.py - test cases: (a) test_create_thread, (b) test_list_threads, (c) test_get_thread_with_messages, (d) test_delete_thread, (e) test_chat_stream_returns_sse_events (mock embedding service + chunk_repo + LLMRouter to verify SSE format with meta/token/citations/done events), (f) test_chat_stream_creates_thread_if_none, (g) test_unauthenticated_access_returns_401. Follow the mocking patterns in backend/tests/test_ai.py."
+  ],
+  "acceptance_criteria": [
+    "Running `python -m pytest tests/test_chat.py -v` from backend/ passes all tests",
+    "The chat router is registered and accessible at /api/v1/chat/* endpoints",
+    "The SSE stream outputs events in the correct format: meta, token(s), citations, done",
+    "Thread CRUD endpoints return proper schemas (ThreadResponse, ThreadDetailResponse)",
+    "The RAG pipeline uses existing EmbeddingService and NodeChunk repo for retrieval",
+    "Short-term memory loads last CHAT_MEMORY_TURNS messages from the thread"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && python -m pytest tests/test_chat.py -v",
+    "cd /projects/sandbox/aiumind/backend && python -m pytest tests/ -v",
+    "cd /projects/sandbox/aiumind/backend && ruff check app/"
+  ],
+  "blocked_reason": null,
+  "findings": "All 64 tests pass (7 new chat tests + 57 existing). Ruff linting passes clean. pyenv global 3.11.15 was required and pip install -e '.[dev]' was needed to set up dependencies. pytest-asyncio 1.4.0 installed with mode=auto working correctly."
+}

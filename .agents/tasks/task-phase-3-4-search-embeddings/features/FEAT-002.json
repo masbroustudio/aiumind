@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Frontend: /search page with mode toggle, result cards with snippets/scores, debounced input, and node suggestions UI on node detail page",
+  "status": "completed",
+  "steps": [
+    "Step 1: Create frontend/src/lib/search.ts: define SearchResult interface (node, score, matched, snippet), SearchResponse interface, SearchParams (q, mode, type, tags, limit). Implement fetchSearch(params: SearchParams) function calling GET /api/v1/search with query params. Define SuggestionResult and SuggestionsResponse interfaces. Implement fetchSuggestions(nodeId: string) calling GET /api/v1/nodes/{id}/suggestions.",
+    "Step 2: Create frontend/src/hooks/use-search.ts: useSearch(params) hook using TanStack Query with queryKey ['search', params], enabled only when q is non-empty. useNodeSuggestions(nodeId) hook for fetching suggestions.",
+    "Step 3: Create frontend/src/components/search/search-result-card.tsx: a card component displaying a search result with title (linked to /nodes/{id}), NodeBadge for type, snippet text with possible keyword highlight, score as a relevance bar/percentage, matched indicator (lexical/semantic/both). Follow the pattern of node-card.tsx for styling.",
+    "Step 4: Create frontend/src/app/(app)/search/page.tsx: the search page with: (a) search input with debounce (300ms), (b) mode toggle buttons (Hybrid/Semantic/Keyword) defaulting to hybrid, (c) optional type filter dropdown, (d) results grid using SearchResultCard, (e) loading skeleton state, (f) empty state when no results, (g) show result count and current mode.",
+    "Step 5: Update frontend/src/app/(app)/layout.tsx: add a 'Search' nav item with Search icon pointing to /search, between Dashboard and Nodes in NAV_ITEMS.",
+    "Step 6: Create frontend/src/components/nodes/node-suggestions.tsx: a component that displays suggested similar nodes for a given node. Shows a list of suggestion cards with title, type badge, similarity score. Each has an 'Accept' button placeholder (future: creates edge). Uses useNodeSuggestions hook.",
+    "Step 7: Update frontend/src/app/(app)/nodes/[id]/page.tsx: add NodeSuggestions component to the node detail page, showing it in a sidebar or below the node content under a 'Similar Nodes' heading.",
+    "Step 8: Ensure all TypeScript types are correct: run pnpm exec tsc --noEmit to verify no type errors.",
+    "Step 9: Ensure the frontend builds: run pnpm build to verify no build errors."
+  ],
+  "acceptance_criteria": [
+    "The /search page renders with search input, mode toggle, and type filter",
+    "Switching modes between hybrid/semantic/keyword changes the API request mode parameter",
+    "Search input is debounced (300ms delay before query fires)",
+    "Results display in cards with title, type badge, snippet, and score indicator",
+    "The node detail page shows a 'Similar Nodes' section using the suggestions endpoint",
+    "Navigation includes a Search link in the top nav bar",
+    "pnpm exec tsc --noEmit passes with no type errors",
+    "pnpm build succeeds"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm exec tsc --noEmit",
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "All TypeScript checks and build pass cleanly. Created 5 new files: lib/search.ts, hooks/use-search.ts, components/search/search-result-card.tsx, components/nodes/node-suggestions.tsx, app/(app)/search/page.tsx. Modified layout.tsx to add Search nav item and nodes/[id]/page.tsx to include NodeSuggestions component. The search page follows the same debounce pattern as nodes/page.tsx. Build output shows /search as a static route."
+}

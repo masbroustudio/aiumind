@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Frontend: Chat page with thread sidebar, streaming messages, citation chips, and suggested prompts. This feature implements the complete /chat UI with thread management, real-time streaming display, and citation links to source nodes.",
+  "status": "completed",
+  "steps": [
+    "1. Create frontend/src/lib/chat.ts - API layer with types and functions: ChatThread(id, title, created_at, updated_at), ChatMessage(id, thread_id, role, content, provider, model, cited_node_ids, tokens_in, tokens_out, created_at), ThreadDetail(thread + messages). Functions: fetchThreads(), createThread(title?), fetchThread(id), deleteThread(id), streamChat(params: {thread_id?, question, preferred_provider?}, callbacks: {onMeta, onToken, onCitations, onDone, onError}) using raw fetch with SSE parsing (follow the pattern in frontend/src/lib/ai.ts streamSummarize).",
+    "2. Create frontend/src/hooks/use-chat.ts - TanStack Query hooks: useThreads() (query key ['threads']), useThread(id) (query key ['threads', id]), useCreateThread() mutation (invalidates ['threads']), useDeleteThread() mutation (invalidates ['threads']). Follow the pattern in frontend/src/hooks/use-nodes.ts.",
+    "3. Create frontend/src/components/chat/thread-sidebar.tsx - Left sidebar component showing list of threads with: 'New Chat' button at top, list of thread items (title + relative time), delete button on hover, active thread highlighted. Props: threads, activeThreadId, onSelectThread, onNewChat, onDeleteThread.",
+    "4. Create frontend/src/components/chat/message-bubble.tsx - Component rendering a single chat message. User messages right-aligned with bg-muted, assistant messages left-aligned. For assistant messages, render cited_node_ids as small chips/badges below the text that link to /nodes/{id}. Show provider badge if available.",
+    "5. Create frontend/src/components/chat/chat-input.tsx - Text input area at bottom with send button (lucide Send icon). Props: onSend(question), disabled (true while streaming). Support Enter key to send (Shift+Enter for newline). Use a textarea that auto-grows.",
+    "6. Create frontend/src/components/chat/suggested-prompts.tsx - Empty state component showing 4-6 suggested prompt cards the user can click to start a chat. Suggestions: 'What ML concepts have I documented?', 'Summarize my recent meetings', 'Find connections between my research notes', 'What are the key takeaways from my reading?'. Props: onSelect(prompt).",
+    "7. Create frontend/src/app/(app)/chat/page.tsx - Main chat page component that brings it all together: (a) thread sidebar on the left (collapsible on mobile), (b) message pane in the center with scrollable messages, (c) input area at bottom, (d) empty state with suggested prompts when no messages. State management: activeThreadId, messages (local state for streaming), isStreaming flag. When user sends a message: call streamChat, append user message optimistically, stream assistant tokens into a growing message, on done refetch thread to get persisted messages with citations.",
+    "8. Add Chat nav item to frontend/src/app/(app)/layout.tsx - Add { href: '/chat', label: 'Chat', icon: MessageSquare } to NAV_ITEMS array. Import MessageSquare from lucide-react.",
+    "9. Verify frontend builds: run pnpm build from frontend/ to ensure no TypeScript errors"
+  ],
+  "acceptance_criteria": [
+    "Running `pnpm build` from frontend/ succeeds with no TypeScript errors",
+    "The /chat route is accessible and renders the chat interface",
+    "Chat nav item appears in the top navigation bar",
+    "The thread sidebar lists threads and supports creating/deleting threads",
+    "Messages display correctly with user on right, assistant on left",
+    "Citation chips are rendered below assistant messages",
+    "The SSE streaming logic correctly parses meta/token/citations/done events",
+    "Suggested prompts appear in the empty state"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "All 9 steps implemented successfully. Build passes with no TypeScript errors. The /chat route is statically rendered and appears in the navigation. Used the same SSE parsing pattern as ai.ts streamSummarize. All components follow existing project patterns for styling and structure."
+}
