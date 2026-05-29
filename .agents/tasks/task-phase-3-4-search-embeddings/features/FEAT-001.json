@@ -1,0 +1,43 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend: Lexical search endpoint, node_chunks model with pgvector, embedding service, chunking, hybrid search with RRF, and suggest-links endpoint",
+  "status": "completed",
+  "steps": [
+    "Step 1: Add new dependencies to backend/pyproject.toml: pgvector (for SQLAlchemy VECTOR type), google-genai (for Gemini embeddings), sentence-transformers and torch (for local embeddings), tiktoken (for token counting in chunking).",
+    "Step 2: Add embedding/RAG config fields to backend/app/core/config.py Settings class: EMBEDDING_PROVIDER (str, default 'gemini'), EMBEDDING_MODEL (str, default 'text-embedding-004'), EMBEDDING_DIM (int, default 768), RAG_TOP_K (int, default 8), RAG_MIN_SCORE (float, default 0.25), CHUNK_SIZE_TOKENS (int, default 600), CHUNK_OVERLAP_TOKENS (int, default 80), GEMINI_API_KEY (str, default '').",
+    "Step 3: Create backend/app/models/node_chunk.py with SQLAlchemy model: NodeChunk with id (UUID PK), node_id (FK to nodes.id CASCADE), user_id (FK to users.id CASCADE), chunk_index (int), content (Text), embedding (Vector(EMBEDDING_DIM) from pgvector.sqlalchemy), token_count (int), created_at. Import this model in backend/app/models/__init__.py.",
+    "Step 4: Create Alembic migration backend/alembic/versions/003_node_chunks_table.py: enable pgvector extension, create node_chunks table with columns matching the model, create HNSW index on embedding column using vector_cosine_ops, create index on node_id and user_id. Down_revision is '002_nodes_edges'.",
+    "Step 5: Create backend/app/services/chunking.py: implement chunk_text(text: str, chunk_size: int, overlap: int) -> list[str] function. Split text into sentences (using period/newline boundaries), combine sentences into chunks up to chunk_size tokens with overlap. Use a simple token counting approach (split on whitespace, approximately 1 token per word). Return list of chunk strings.",
+    "Step 6: Create backend/app/services/embedding.py: define abstract interface and two implementations. EmbeddingService base with async method embed(texts: list[str]) -> list[list[float]]. GeminiEmbeddingService using google.genai client with GEMINI_API_KEY and EMBEDDING_MODEL. LocalEmbeddingService using sentence_transformers.SentenceTransformer. Factory function get_embedding_service() that returns the right one based on settings.EMBEDDING_PROVIDER. Handle graceful fallback if API key is missing.",
+    "Step 7: Create backend/app/repositories/node_chunk.py: functions create_chunks(db, chunks: list[NodeChunk]), delete_chunks_by_node_id(db, node_id), get_chunks_by_node_id(db, node_id), semantic_search(db, user_id, query_embedding: list[float], limit: int) -> list of (node_id, chunk_content, score) tuples using cosine distance operator (<=>).",
+    "Step 8: Create backend/app/services/embedding_task.py: implement embed_node(node_id: UUID, user_id: UUID) async function that: fetches node from DB, chunks content via chunking service, embeds chunks via embedding service, deletes old chunks for this node, saves new NodeChunk rows. This runs as a background task. Also implement backfill_all_nodes(user_id: UUID) that processes all nodes for a user.",
+    "Step 9: Create backend/app/schemas/search.py: define SearchResult (node: NodeResponse, score: float, matched: str, snippet: str | None), SearchResponse (results: list[SearchResult], mode: str, total: int). Also define SuggestionResult (node: NodeResponse, score: float) and SuggestionsResponse (suggestions: list[SuggestionResult]).",
+    "Step 10: Create backend/app/repositories/search.py: implement lexical_search(db, user_id, query, node_type, tags, limit) using ts_rank + plainto_tsquery with ranked results. Implement semantic_search(db, user_id, query_embedding, limit) querying node_chunks by cosine distance. Implement hybrid_search(db, user_id, query, query_embedding, node_type, tags, limit) that runs both, applies RRF (k=60) fusion, deduplicates by node_id, and returns fused ranked results.",
+    "Step 11: Create backend/app/services/search.py: implement search(db, user_id, query, mode, node_type, tags, limit) that handles mode='lexical' (just ts_rank), mode='semantic' (embed query then vector search), mode='hybrid' (both + RRF fusion). Return SearchResponse with snippets extracted from content. Also implement suggest_links(db, user_id, node_id, limit=5) that finds semantically similar nodes excluding self and already-linked nodes.",
+    "Step 12: Create backend/app/api/v1/search.py: GET /search endpoint accepting q (required), mode (optional, default 'hybrid', enum: hybrid/lexical/semantic), type (optional), tags (optional), limit (optional, default 10). Returns SearchResponse.",
+    "Step 13: Create backend/app/api/v1/suggestions.py or add to nodes router: GET /nodes/{node_id}/suggestions endpoint returning SuggestionsResponse with top-5 similar nodes.",
+    "Step 14: Update backend/app/api/v1/nodes.py: on create_node and update_node, add BackgroundTasks parameter and trigger embed_node as a background task when content changes.",
+    "Step 15: Register the search router in backend/app/main.py: app.include_router(search_router, prefix='/api/v1', tags=['search']).",
+    "Step 16: Create backend/tests/test_search.py: test the search endpoint (lexical mode with mocked repository), test hybrid mode, test suggestions endpoint. Follow existing test patterns from test_nodes.py (mock DB, mock repos, use httpx AsyncClient).",
+    "Step 17: Create backend/tests/test_chunking.py: unit tests for chunk_text function verifying correct splitting and overlap behavior.",
+    "Step 18: Create backend/tests/test_embedding_service.py: test that get_embedding_service returns correct provider, test embed_node with mocked embedding service and DB."
+  ],
+  "acceptance_criteria": [
+    "GET /api/v1/search?q=test&mode=lexical returns ranked results with ts_rank scores",
+    "GET /api/v1/search?q=test&mode=semantic returns results ranked by cosine similarity (with mocked embeddings in tests)",
+    "GET /api/v1/search?q=test&mode=hybrid returns results fused via RRF from both lexical and semantic",
+    "GET /api/v1/nodes/{id}/suggestions returns top-5 semantically similar nodes excluding self and linked nodes",
+    "POST /api/v1/nodes triggers background embedding task",
+    "PATCH /api/v1/nodes/{id} triggers re-embedding when content changes",
+    "NodeChunk model and migration are properly defined with pgvector VECTOR column and HNSW index",
+    "All new tests pass: pytest tests/ -v",
+    "ruff check . passes with no errors"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && python -m pytest tests/ -v",
+    "cd /projects/sandbox/aiumind/backend && ruff check ."
+  ],
+  "blocked_reason": null,
+  "findings": "All 48 tests pass. Ruff check clean. Dependencies installed successfully including pgvector, google-genai, sentence-transformers, tiktoken. pytest-asyncio version is 1.4.0 (older) which uses asyncio_mode=auto in pyproject.toml config. The existing test_nodes.py tests still pass with the BackgroundTasks addition to create_node and update_node endpoints."
+}

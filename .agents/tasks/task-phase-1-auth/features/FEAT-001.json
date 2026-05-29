@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend: SQLAlchemy models + Alembic migrations + database session setup. Add SQLAlchemy async models for users, refresh_tokens, and user_settings tables. Set up Alembic with a baseline migration that enables extensions (uuid-ossp, vector) and creates all three tables. Add async session factory and database dependency.",
+  "status": "completed",
+  "steps": [
+    "Add database dependencies to backend/pyproject.toml: sqlalchemy[asyncio], asyncpg, alembic, argon2-cffi, python-jose[cryptography] (or PyJWT). Run uv pip install.",
+    "Create backend/app/core/database.py with async engine (from settings.DATABASE_URL), async_sessionmaker, and a get_db dependency that yields sessions.",
+    "Create backend/app/models/__init__.py with Base = declarative_base() using mapped_column style.",
+    "Create backend/app/models/user.py with User model: id (UUID PK, server_default uuid_generate_v4), email (unique, not null), password_hash (nullable), name, avatar_url, role (default 'user'), is_active (default True), is_verified (default False), created_at, updated_at.",
+    "Create backend/app/models/refresh_token.py with RefreshToken model: id (UUID PK), user_id (FK to users.id ON DELETE CASCADE), token_hash (not null), expires_at, revoked_at (nullable), created_at. Index on user_id.",
+    "Create backend/app/models/user_settings.py with UserSettings model: user_id (UUID PK, FK to users.id ON DELETE CASCADE), preferred_provider (default 'auto'), preferred_model (nullable), theme (default 'dark'), byok_encrypted (JSONB nullable), updated_at.",
+    "Initialize Alembic: run alembic init backend/alembic. Configure alembic.ini to use settings.DATABASE_URL. Update alembic/env.py to use async engine and import Base metadata.",
+    "Create initial migration (manually or via autogenerate) that: enables uuid-ossp and vector extensions, creates users, refresh_tokens, user_settings tables with all columns and indexes.",
+    "Update backend/app/core/config.py Settings to add: JWT_SECRET, JWT_ALGORITHM (default HS256), ACCESS_TOKEN_TTL_MIN (default 15), REFRESH_TOKEN_TTL_DAYS (default 14), COOKIE_DOMAIN (default ''), COOKIE_SECURE (default False), COOKIE_SAMESITE (default 'lax')."
+  ],
+  "acceptance_criteria": [
+    "backend/app/models/ contains user.py, refresh_token.py, user_settings.py with proper SQLAlchemy async models",
+    "backend/app/core/database.py provides async engine, sessionmaker, and get_db dependency",
+    "backend/alembic/ exists with env.py configured for async and the initial migration script",
+    "Settings class in config.py includes all auth-related env vars",
+    "Running ruff check on the backend passes with no errors",
+    "Existing health tests still pass (pytest tests/ -v)"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && ruff check .",
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": "All dependencies installed successfully. ruff auto-fixed import ordering in alembic files. Existing health tests pass. pytest-asyncio 1.4.0 installed (asyncio_mode=auto works). No DB connection needed for existing tests."
+}

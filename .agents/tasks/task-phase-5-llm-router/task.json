@@ -1,0 +1,14 @@
+{
+  "task_id": "task-phase-5-llm-router",
+  "task_description": "Implement Phase 5 of aiumind: LLM Router with provider adapters (Cerebras, Groq, Gemini), fallback chain, Redis caching, usage logging, AI endpoints (summarize streaming, tags structured, providers health), and frontend AI features (streaming summarize on node detail, auto-tag in form, provider status on dashboard).",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "57 backend tests pass (9 new AI tests covering streaming, tags, providers, fallback, auth, cache failure, validation). Frontend tsc --noEmit clean. Next.js production build succeeds."
+  }
+}

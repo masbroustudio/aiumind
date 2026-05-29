@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend LLM Router: Provider adapters (Cerebras, Groq, Gemini), LLMRouter with fallback chain, Redis caching layer, usage_events model/migration, AI service layer, and API endpoints (/ai/summarize with SSE streaming, /ai/tags structured JSON, /ai/providers health). Includes config additions and wiring into FastAPI app.",
+  "status": "completed",
+  "steps": [
+    "Step 1 - Add AI config settings to backend/app/core/config.py: AI_PROVIDER_ORDER (default 'cerebras,groq,gemini'), CEREBRAS_API_KEY, CEREBRAS_MODEL (default 'llama-4-scout-17b-16e-instruct'), CEREBRAS_BASE_URL (default 'https://api.cerebras.ai/v1'), GROQ_API_KEY, GROQ_MODEL (default 'llama-3.3-70b-versatile'), GROQ_BASE_URL (default 'https://api.groq.com/openai/v1'), GEMINI_MODEL (default 'gemini-2.0-flash'), AI_REQUEST_TIMEOUT_S (default 30), AI_MAX_TOKENS (default 1024), AI_CACHE_TTL_S (default 3600). GEMINI_API_KEY already exists.",
+    "Step 2 - Add httpx and redis[hiredis] (async) to backend/pyproject.toml dependencies (httpx already in dev deps but needed in main deps for provider HTTP calls; add 'redis[hiredis]>=5.0' for async Redis).",
+    "Step 3 - Create backend/app/services/llm/__init__.py, backend/app/services/llm/base.py with abstract LLMProvider class: abstract methods chat(messages, max_tokens, temperature) -> LLMResponse, stream(messages, max_tokens, temperature) -> AsyncIterator[str], healthy() -> bool. Define LLMResponse dataclass (content: str, provider: str, model: str, tokens_in: int, tokens_out: int, latency_ms: float).",
+    "Step 4 - Create backend/app/services/llm/cerebras.py: CerebrasProvider implementing LLMProvider. Uses httpx.AsyncClient pointed at CEREBRAS_BASE_URL with OpenAI-compatible chat completions endpoint. Implements chat() (POST /chat/completions with json body), stream() (same with stream=True, parse SSE data lines), healthy() (lightweight model list call or just return True if key configured).",
+    "Step 5 - Create backend/app/services/llm/groq.py: GroqProvider implementing LLMProvider. Same OpenAI-compatible pattern as Cerebras but pointed at GROQ_BASE_URL.",
+    "Step 6 - Create backend/app/services/llm/gemini.py: GeminiProvider implementing LLMProvider. Uses google-genai SDK (already installed). chat() calls client.models.generate_content(), stream() calls client.models.generate_content_stream(). Different request shape from OpenAI format - adapt messages to Gemini content format.",
+    "Step 7 - Create backend/app/services/llm/router.py: LLMRouter class. __init__ takes providers dict and order list. _chain(preferred=None) returns ordered provider list starting with preferred. chat(messages, preferred=None, **kw) tries each provider in chain, catches exceptions, falls through. stream(messages, preferred=None, **kw) same async iterator fallback logic. get_healthy_providers() returns dict of provider name -> health status.",
+    "Step 8 - Create backend/app/services/llm/cache.py: RedisCache class wrapping async Redis connection (from settings.REDIS_URL). Methods: get(key) -> str|None, set(key, value, ttl) -> None. Build cache key as sha256(provider:model:prompt_text). All operations wrapped in try/except so Redis failures are logged but never crash the app. Factory function get_redis_cache() that returns None if Redis connection fails.",
+    "Step 9 - Create backend/app/services/llm/prompts.py: SUMMARIZE_PROMPT template and TAGS_PROMPT template as string constants. SUMMARIZE_PROMPT = 'Summarize the following concisely and accurately:\\n\\n{text}\\n\\nSummary:'. TAGS_PROMPT = 'Suggest 3-5 short topical tags as a JSON array of lowercase strings. Return ONLY the JSON array.\\n\\nTitle: {title}\\nContent: {content}'.",
+    "Step 10 - Create backend/app/models/usage_event.py: UsageEvent SQLAlchemy model with columns id (UUID PK), user_id (FK to users.id), kind (String - 'summarize'|'tags'), provider (String), model (String), tokens_in (Integer), tokens_out (Integer), latency_ms (Float), created_at (DateTime with timezone, server_default=now()). Import in app/models/__init__.py.",
+    "Step 11 - Create backend/alembic/versions/004_usage_events_table.py: Alembic migration creating the usage_events table. Follow pattern from existing migrations (001-003).",
+    "Step 12 - Create backend/app/services/ai.py: AIService class that orchestrates the LLM router, caching, and usage logging. Methods: summarize(text, user_id, preferred_provider=None) -> AsyncIterator[str] (streaming, logs usage after completion), generate_tags(title, content, user_id, preferred_provider=None) -> list[str] (non-streaming, parses JSON array from response, logs usage). Uses RedisCache for idempotent calls. Factory function get_ai_service() that builds the router from config.",
+    "Step 13 - Create backend/app/schemas/ai.py: Pydantic schemas for AI endpoints. SummarizeRequest(text: str | None, node_id: UUID | None - validator ensures one is provided), TagsRequest(title: str, content: str), TagsResponse(tags: list[str]), ProviderStatus(name: str, healthy: bool, model: str), ProvidersResponse(providers: list[ProviderStatus]).",
+    "Step 14 - Create backend/app/api/v1/ai.py: FastAPI router with 3 endpoints. POST /ai/summarize - accepts SummarizeRequest, if node_id provided fetch node content from DB, returns StreamingResponse with media_type='text/event-stream', emits 'event: token\\ndata: {\"delta\": \"...\"}\\n\\n' events and final 'event: done\\ndata: {metadata}\\n\\n'. POST /ai/tags - accepts TagsRequest, returns TagsResponse. GET /ai/providers - returns ProvidersResponse with health status of each configured provider.",
+    "Step 15 - Wire AI router into backend/app/main.py: import and include ai_router at prefix '/api/v1/ai' with tags=['ai'].",
+    "Step 16 - Create backend/tests/test_ai.py: Tests for the AI endpoints. Mock the LLM providers and Redis. Test summarize endpoint returns streaming response, test tags endpoint returns JSON array, test providers endpoint returns health info, test fallback behavior when primary provider fails, test unauthenticated access returns 401."
+  ],
+  "acceptance_criteria": [
+    "Running pytest tests/test_ai.py passes all new tests",
+    "The AI router is mounted at /api/v1/ai and responds to /ai/summarize, /ai/tags, /ai/providers",
+    "LLMRouter correctly falls through to next provider when one fails",
+    "Redis cache operations never crash the app even if Redis is unavailable",
+    "Usage events are logged after each AI call",
+    "Streaming endpoint emits proper SSE format (event: token, event: done)"
+  ],
+  "verification": [
+    "cd backend && source .venv/bin/activate && pytest tests/ -v",
+    "cd backend && source .venv/bin/activate && python -c \"from app.main import app; print('AI router mounted:', any('/ai' in str(r.path) for r in app.routes))\""
+  ],
+  "blocked_reason": null,
+  "findings": "All 57 tests pass (9 new AI tests + 48 existing). Redis cache gracefully handles unavailability. httpx and redis[hiredis] packages installed successfully. The google-genai SDK was already available. SSE streaming format uses event: token and event: done as specified."
+}
