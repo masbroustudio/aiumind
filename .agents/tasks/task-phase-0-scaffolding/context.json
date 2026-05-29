@@ -1,0 +1,24 @@
+{
+  "project_type": "Full-stack monorepo: Next.js 15 frontend + FastAPI backend",
+  "language": "TypeScript (frontend), Python (backend)",
+  "build_system": "pnpm (frontend), uv/pip (backend), Docker Compose (infra)",
+  "test_framework": "Vitest (frontend), pytest (backend)",
+  "build_command": "pnpm build (frontend), ruff check + pyright (backend)",
+  "test_command": "pnpm lint && pnpm exec tsc --noEmit (frontend), ruff check . && python -m pyright (backend)",
+  "verification_instructions": "1. Backend: cd backend && uvicorn app.main:app --port 8000 then GET /health returns 200. 2. Frontend: cd frontend && pnpm dev then page loads at localhost:3000. 3. Lint passes for both.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. git checkout feat/phase-0-scaffolding 2. cp .env.example .env 3. cd backend && uv venv && source .venv/bin/activate && uv pip install -e . 4. cd frontend && pnpm install",
+  "environment_constraints": "OPEN_INTERNET network - full npm/PyPI access. Python 3.11 via pyenv. Node.js 22 via nvm. pnpm available. uv available. Docker NOT available as a runtime in sandbox (can create Dockerfiles but cannot run docker compose).",
+  "contribution_requirements": "App name is 'aiumind' everywhere (package.json, pyproject.toml, page titles, etc.). Use dark metallic theme from docs/05-frontend-design.md. Follow monorepo layout from docs/01-architecture.md section 5.",
+  "key_patterns": "Backend: FastAPI with layered architecture (routers > services > repositories). Config via pydantic-settings. Frontend: Next.js 15 App Router with route groups (marketing), (auth), (app). shadcn/ui components. Tailwind CSS v4.",
+  "relevant_files": [
+    "docs/01-architecture.md",
+    "docs/02-tech-stack.md",
+    "docs/04-api-design.md",
+    "docs/05-frontend-design.md",
+    "docs/09-roadmap.md",
+    "docs/10-setup-guide.md",
+    "docs/13-env-reference.md"
+  ],
+  "directory_structure": "Root: docs/ (planning docs), app.py (legacy Streamlit), requirements.txt (legacy). Phase 0 will add: frontend/ (Next.js 15), backend/ (FastAPI), infra/ (docker-compose), .github/workflows/ (CI), .env.example, .pre-commit-config.yaml"
+}
