@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     EMBEDDING_DIM: int = 768
     RAG_TOP_K: int = 8
     RAG_MIN_SCORE: float = 0.25
+    CHAT_MEMORY_TURNS: int = 8
     CHUNK_SIZE_TOKENS: int = 600
     CHUNK_OVERLAP_TOKENS: int = 80
     GEMINI_API_KEY: str = ""

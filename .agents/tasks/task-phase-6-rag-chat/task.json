@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-6-rag-chat",
+  "task_description": "Implement Phase 6 (RAG Chat with Memory & Citations) - chat_threads/chat_messages models + migration, retrieval pipeline (embed -> vector search -> fuse -> threshold -> context assembly), /chat/stream SSE endpoint, thread CRUD, short-term memory window, and frontend /chat page with thread sidebar, streaming messages, citation chips, and suggested prompts.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

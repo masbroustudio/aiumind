@@ -5,6 +5,8 @@ class Base(DeclarativeBase):
     pass
 
 
+from app.models.chat_message import ChatMessage  # noqa: E402, F401
+from app.models.chat_thread import ChatThread  # noqa: E402, F401
 from app.models.edge import Edge  # noqa: E402, F401
 from app.models.node import Node  # noqa: E402, F401
 from app.models.node_chunk import NodeChunk  # noqa: E402, F401
