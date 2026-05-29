@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Frontend: Install TanStack Query, create nodes API client, /nodes list page with filters/search, create/edit dialog (sheet), /nodes/[id] detail page with edges, NodeCard and NodeBadge components with type->icon/color mapping, optimistic mutations, and navigation updates",
+  "status": "completed",
+  "steps": [
+    "1. Install TanStack Query: run 'pnpm add @tanstack/react-query' in frontend/. Create a QueryClientProvider wrapper in frontend/src/components/providers/query-provider.tsx and add it to frontend/src/app/layout.tsx wrapping children (inside AuthProvider).",
+    "2. Install shadcn Sheet/Dialog, Badge, Textarea, Select, Separator, Skeleton, ScrollArea, DropdownMenu components needed for the nodes UI. Run appropriate shadcn add commands or create them manually following the existing shadcn pattern in components/ui/.",
+    "3. Create frontend/src/lib/nodes.ts with API functions: fetchNodes(params: {type?, search?, tags?, limit?, offset?}), fetchNode(id), createNode(data), updateNode(id, data), deleteNode(id), seedDemoNodes(). Also create frontend/src/lib/edges.ts with: fetchEdges(nodeId?), createEdge(data), deleteEdge(id). And frontend/src/lib/graph.ts with fetchGraph(). All use apiFetch from lib/api-client.ts.",
+    "4. Create frontend/src/hooks/use-nodes.ts with TanStack Query hooks: useNodes(filters), useNode(id), useCreateNode(), useUpdateNode(), useDeleteNode(), useSeedDemo(). Include optimistic updates for create/update/delete using queryClient.setQueryData and onMutate/onError/onSettled pattern. Similarly frontend/src/hooks/use-edges.ts with useEdges(nodeId?), useCreateEdge(), useDeleteEdge().",
+    "5. Create frontend/src/components/nodes/node-badge.tsx: a small badge component that takes node_type and renders the correct emoji icon + color. Type-to-icon/color mapping: note: notepad-text icon gold, idea: lightbulb purple, research: flask-conical green, meeting: handshake orange, code: code gold, article: file-text cyan, book: book-open red, person: user purple. Use lucide-react icons + tailwind color classes.",
+    "6. Create frontend/src/components/nodes/node-card.tsx: a card component showing node title, type badge, tags, content preview (truncated), created date, and connection count. Clickable to navigate to /nodes/[id]. Shows edit/delete action buttons. Dark theme with metallic border styling matching the globals.css theme.",
+    "7. Create frontend/src/app/(app)/nodes/page.tsx: the nodes list page. Header with 'Knowledge Nodes' title + 'New Node' button. Filter bar with: search input (debounced 300ms), type dropdown (all types + 'All'), tags filter. Grid of NodeCard components. Loading skeletons while fetching. Empty state with 'Load Sample Knowledge Base' button that calls seed endpoint. Pagination with limit/offset (show 'Load more' or page numbers).",
+    "8. Create frontend/src/components/nodes/node-form-sheet.tsx: a Sheet (slide-over panel) component for creating/editing nodes. Form fields: title (required), content (textarea), node_type (select dropdown with all 8 types), tags (comma-separated input that displays as badges). Uses react-hook-form + zod validation. On submit calls useCreateNode or useUpdateNode mutation. Closes on success.",
+    "9. Create frontend/src/app/(app)/nodes/[id]/page.tsx: node detail page. Shows full node content, type badge, all tags, created/updated dates, metadata. Section for edges: list of connected nodes with relation labels, each linking to the connected node. Button to add edge (select target node + relation). Button to delete edge. Back navigation to /nodes.",
+    "10. Update frontend/src/app/(app)/layout.tsx to include a sidebar or top navigation with links to /dashboard and /nodes. Add the nav items: Dashboard (layout-dashboard icon), Nodes (brain icon). Keep the auth protection logic.",
+    "11. Ensure pnpm build succeeds with no TypeScript errors across all new files."
+  ],
+  "acceptance_criteria": [
+    "TanStack Query is installed and QueryClientProvider wraps the app",
+    "/nodes page renders a filterable, searchable list of node cards",
+    "NodeCard displays title, type badge with correct icon/color, tags, content preview, and date",
+    "NodeBadge component renders correct icon and color for each of the 8 node types",
+    "Create/Edit sheet opens from the nodes page and successfully creates/updates nodes via API",
+    "/nodes/[id] detail page shows full node info and its edges with add/delete edge functionality",
+    "Optimistic mutations update the UI immediately before server confirmation",
+    "'Load Sample Knowledge Base' button appears on empty state and calls seed endpoint",
+    "Navigation between dashboard and nodes works via sidebar/nav",
+    "pnpm build completes successfully with no TypeScript errors"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build passes cleanly with no TypeScript errors. Used native HTML select element instead of Radix select for simplicity. Sheet component is a custom overlay implementation (no external dependency). QueryProvider uses useState to create stable QueryClient instance. The app uses @base-ui/react for Button primitive - all other components use standard React HTML elements with cn() utility."
+}

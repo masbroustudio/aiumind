@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Frontend: Auth pages (login/register), API client with refresh-on-401 logic, auth provider/context, and protected (app) route layout. Implements register and login pages with react-hook-form + Zod validation, an auth context that tracks user state, and middleware/layout that redirects unauthenticated users to /login.",
+  "status": "completed",
+  "steps": [
+    "Add frontend dependencies: pnpm add react-hook-form @hookform/resolvers zod. Add shadcn Input and Label components if not present (npx shadcn@latest add input label card).",
+    "Create frontend/src/lib/api-client.ts: a fetch wrapper that sets credentials:'include' (for cookies), has a base URL from NEXT_PUBLIC_API_BASE_URL, handles JSON responses, and implements auto-refresh logic (on 401 response, call POST /auth/refresh, if that succeeds retry original request once, otherwise redirect to /login).",
+    "Create frontend/src/lib/auth.ts with types: User (matching backend UserResponse), AuthState, and API functions: apiRegister(email, password, name), apiLogin(email, password), apiLogout(), apiRefresh(), apiGetMe().",
+    "Create frontend/src/components/providers/auth-provider.tsx: a React context provider that wraps the app, calls /auth/me on mount to get user state, exposes user/loading/login/register/logout. Place it in the root layout or in the (auth)/(app) layouts as appropriate.",
+    "Create frontend/src/app/(auth)/layout.tsx: a simple centered layout for auth pages (no sidebar, dark background, centered card).",
+    "Create frontend/src/app/(auth)/login/page.tsx: login form with email + password fields, Zod validation (email required + valid format, password min 8), submit calls apiLogin, on success redirect to /dashboard, show error messages.",
+    "Create frontend/src/app/(auth)/register/page.tsx: register form with name + email + password + confirm password fields, Zod validation, submit calls apiRegister, on success redirect to /dashboard.",
+    "Create frontend/src/app/(app)/layout.tsx: a protected layout that checks auth state. If not authenticated (and not loading), redirect to /login. Shows a loading skeleton while checking. For now just a minimal wrapper with the user's name displayed.",
+    "Create frontend/src/app/(app)/dashboard/page.tsx: a minimal placeholder page that says 'Welcome, {user.name}' to verify the protected route works.",
+    "Update frontend/src/app/page.tsx: add a 'Get Started' or 'Login' link/button that navigates to /login."
+  ],
+  "acceptance_criteria": [
+    "Login page at /login renders with email+password form, validates with Zod, shows errors for invalid input",
+    "Register page at /register renders with name+email+password+confirm fields, validates",
+    "Both pages use the dark metallic theme with centered card layout",
+    "api-client.ts intercepts 401s and attempts refresh before redirecting to login",
+    "AuthProvider context tracks user state from /auth/me cookie-based session",
+    "(app) layout redirects to /login when user is not authenticated",
+    "/dashboard page is accessible only when logged in",
+    "pnpm build succeeds without TypeScript errors",
+    "pnpm lint passes"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build",
+    "cd /projects/sandbox/aiumind/frontend && pnpm lint"
+  ],
+  "blocked_reason": null,
+  "findings": "Used zod@4.0.0 (not 4.4.3) because @hookform/resolvers@5.4.0 has a type-level incompatibility with zod 4.4.x (version.minor mismatch). The z.email() top-level function is used for email validation (z.string().email() is deprecated in zod v4 classic). shadcn CLI worked fine for adding input/label/card components. React 19 context uses <Context value={}> instead of <Context.Provider value={}>."
+}

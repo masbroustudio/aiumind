@@ -1,0 +1,40 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend: Nodes and Edges models, Alembic migration, repositories, services, Pydantic schemas, and CRUD API endpoints including /graph and seed demo data",
+  "status": "completed",
+  "steps": [
+    "1. Create Node model in backend/app/models/node.py: id (UUID PK, gen_random_uuid), user_id (UUID FK users.id ON DELETE CASCADE, index), title (String NOT NULL), content (Text nullable), node_type (String default 'note'), tags (ARRAY(String) nullable), meta (JSON nullable), search_tsv (TSVector - generated column or trigger), created_at (DateTime tz, server_default now), updated_at (DateTime tz, server_default now, onupdate now). Add GIN index on search_tsv, composite index on (user_id, node_type), index on (user_id, updated_at DESC).",
+    "2. Create Edge model in backend/app/models/edge.py: id (UUID PK, gen_random_uuid), user_id (UUID FK users.id ON DELETE CASCADE, index), source_id (UUID FK nodes.id ON DELETE CASCADE), target_id (UUID FK nodes.id ON DELETE CASCADE), relation (String default 'related'), meta (JSON nullable), created_at (DateTime tz, server_default now). Add unique constraint on (user_id, source_id, target_id, relation). Add index on source_id and target_id.",
+    "3. Register Node and Edge models in backend/app/models/__init__.py following the existing pattern of importing them after Base.",
+    "4. Create Alembic migration backend/alembic/versions/002_nodes_edges_tables.py with revision '002_nodes_edges', down_revision '001_initial'. Create nodes table, edges table, all indexes, and a PostgreSQL trigger for auto-updating search_tsv on INSERT/UPDATE using ts_vector from title and content (weighted: title=A, content=B).",
+    "5. Create Pydantic schemas in backend/app/schemas/node.py: NodeCreate (title required, content optional, node_type with Literal validation for allowed types, tags as list[str] optional), NodeUpdate (all optional), NodeResponse (from_attributes, includes id, user_id, title, content, node_type, tags, meta, created_at, updated_at), NodeListResponse (items list, total count, has_more bool). Similarly in backend/app/schemas/edge.py: EdgeCreate (source_id UUID, target_id UUID, relation str with validation), EdgeUpdate (relation optional, meta optional), EdgeResponse (from_attributes, all fields), EdgeListResponse.",
+    "6. Create repository layer in backend/app/repositories/node.py with async functions: create_node, get_node_by_id, list_nodes (with filters: user_id, node_type, search query using plainto_tsquery, limit/offset pagination), update_node, delete_node, count_nodes. Similarly backend/app/repositories/edge.py: create_edge, get_edge_by_id, list_edges_for_node, list_edges_for_user, delete_edge, get_graph_data (returns all nodes + edges for a user shaped for force-graph).",
+    "7. Create service layer in backend/app/services/node.py: NodeService class with methods that wrap repository calls and add business logic (validate node_type enum, prevent self-edges, check ownership). Similarly backend/app/services/edge.py: EdgeService with create (validates both source/target belong to user, no self-edge, no duplicate), delete (ownership check).",
+    "8. Create API router in backend/app/api/v1/nodes.py: POST /nodes (create), GET /nodes (list with query params: type, search, tags, limit, offset), GET /nodes/{id} (get single), PATCH /nodes/{id} (update), DELETE /nodes/{id} (delete). All use Depends(get_current_user). Follow error envelope pattern from schemas/auth.py ErrorResponse.",
+    "9. Create API router in backend/app/api/v1/edges.py: POST /edges (create), GET /edges (list for user, optional node_id filter), DELETE /edges/{id} (delete). All use Depends(get_current_user).",
+    "10. Create API router in backend/app/api/v1/graph.py: GET /graph returns {nodes: [{id, label, type, tags, degree}], edges: [{id, source, target, relation}]} for the current user. degree = count of edges touching that node.",
+    "11. Create seed endpoint POST /nodes/seed-demo in backend/app/api/v1/nodes.py that creates 8 demo nodes and 9 edges (ported from app.py seed_data function). Returns the created nodes. Only works if user has zero nodes.",
+    "12. Register all new routers in backend/app/main.py: nodes at /api/v1/nodes, edges at /api/v1/edges, graph at /api/v1.",
+    "13. Add backend tests in backend/tests/test_nodes.py and backend/tests/test_edges.py that test the API endpoints using httpx AsyncClient with the FastAPI test client pattern (override get_db with a test session using SQLite or mock). Test CRUD operations, ownership filtering, validation errors, and the seed endpoint."
+  ],
+  "acceptance_criteria": [
+    "Node and Edge SQLAlchemy models exist with correct columns, types, and relationships",
+    "Alembic migration 002 creates nodes and edges tables with proper indexes and search_tsv trigger",
+    "Pydantic schemas validate input (node_type enum, edge source/target UUIDs, relation string)",
+    "Repository layer provides async CRUD + pagination + search via full-text",
+    "Service layer validates business rules (ownership, no self-edges, no duplicates)",
+    "API endpoints return proper HTTP status codes (201 create, 200 get/list, 204 delete, 404 not found, 403 forbidden)",
+    "GET /graph returns force-graph-shaped data with node degrees",
+    "POST /nodes/seed-demo creates the 8 demo nodes + 9 edges from the prototype",
+    "All new endpoints require authentication via get_current_user dependency",
+    "ruff check passes with no errors on all new backend code",
+    "pytest tests pass for the new endpoints"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && ruff check app/ tests/",
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && python -m pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": "All 28 tests pass (8 auth + 8 edges + 10 nodes + 2 health). Ruff lint clean. Used unittest.mock.patch pattern from existing test_auth.py. The HTTP_422_UNPROCESSABLE_ENTITY deprecation warning appears in test output but does not affect functionality."
+}
