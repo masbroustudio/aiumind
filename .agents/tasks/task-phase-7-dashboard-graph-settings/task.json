@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-7-dashboard-graph-settings",
+  "task_description": "Implement Phase 7 of the aiumind app: Dashboard page with metrics/charts, interactive force-directed Graph page, Settings page with profile/AI/export/danger-zone, and UI polish (toasts, skeletons, updated navigation)",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

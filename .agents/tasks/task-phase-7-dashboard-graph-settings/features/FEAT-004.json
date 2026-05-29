@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Settings page with profile, AI preferences, data export/import, and danger zone. Also update sidebar navigation to include Graph and Settings.",
+  "status": "pending",
+  "steps": [
+    "Step 1: Create frontend/src/lib/settings.ts with TypeScript interfaces and API functions: fetchSettings(), updateSettings(), exportData(), deleteAllData(), and loadSampleData() (calls POST /nodes/seed-demo)",
+    "Step 2: Create frontend/src/hooks/use-settings.ts with useSettings(), useUpdateSettings(), useExportData(), useDeleteAllData() hooks using React Query mutations",
+    "Step 3: Create frontend/src/app/(app)/settings/page.tsx with sections: (a) Profile - display user email, name input, avatar URL input (using react-hook-form) with save button calling PATCH /users/me/settings or PATCH on user endpoint (b) AI Preferences - preferred_provider dropdown (Auto/cerebras/groq/gemini), preferred_model text input (c) Data Management - Export button (downloads JSON file via blob), Load Sample Data button (calls seed-demo) (d) Danger Zone - Delete All Data button with confirmation dialog (uses window.confirm or a simple modal). Show toast notifications on success/error using sonner",
+    "Step 4: Update frontend/src/app/(app)/layout.tsx NAV_ITEMS to add Graph page ({href: '/graph', label: 'Graph', icon: Network or GitBranch}) and Settings page ({href: '/settings', label: 'Settings', icon: Settings})",
+    "Step 5: Add responsive behavior - on small screens the nav should be scrollable or wrap. The settings page should be single-column on mobile."
+  ],
+  "acceptance_criteria": [
+    "Settings page renders with profile section, AI preferences, data management, and danger zone",
+    "User can update AI provider preference and it persists (calls PATCH)",
+    "Export button downloads a JSON file with user data",
+    "Delete All Data button shows confirmation before deleting",
+    "Navigation includes Graph and Settings links",
+    "Frontend builds without errors: pnpm build succeeds"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

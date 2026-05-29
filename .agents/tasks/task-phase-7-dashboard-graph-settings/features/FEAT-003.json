@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Interactive force-directed Graph page with filters, tooltips, and navigation",
+  "status": "pending",
+  "steps": [
+    "Step 1: Install react-force-graph-2d in frontend: pnpm add react-force-graph-2d. Also install @types for it if available or create a type declaration.",
+    "Step 2: Create frontend/src/hooks/use-graph.ts with useGraph() hook using React Query calling fetchGraph() from lib/graph.ts",
+    "Step 3: Create frontend/src/app/(app)/graph/page.tsx using next/dynamic with ssr:false to import the ForceGraph2D component. The graph component receives nodes and edges from the useGraph() hook. Nodes are colored by type (reuse NODE_TYPE_CONFIG colors from node-badge.tsx), sized by degree (base + degree*factor). Edges rendered as lines. On node hover: show tooltip with title + type. On node click: navigate to /nodes/[id].",
+    "Step 4: Add a side panel (left or right) with: type filter checkboxes (filter nodes by type, update displayed graph data), a search input that finds and focuses/highlights a node by title match",
+    "Step 5: Handle empty state (no nodes) with a friendly message and a link to seed demo data or create a node",
+    "Step 6: Add a loading skeleton while graph data loads"
+  ],
+  "acceptance_criteria": [
+    "Graph page renders a force-directed graph using react-force-graph-2d",
+    "Nodes are colored by type and sized by degree",
+    "Hovering a node shows a tooltip with title and type",
+    "Clicking a node navigates to /nodes/[id]",
+    "Type filter checkboxes filter the visible nodes/edges",
+    "Empty state is handled gracefully",
+    "Frontend builds without errors: pnpm build succeeds"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
