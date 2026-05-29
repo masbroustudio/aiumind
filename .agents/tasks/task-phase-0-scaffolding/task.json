@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-0-scaffolding",
+  "task_description": "Implement Phase 0 of aiumind full-stack modernization: monorepo layout, Docker Compose infra, FastAPI backend with /health, Next.js 15 frontend with dark theme and health check page, pre-commit config, and GitHub Actions CI",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

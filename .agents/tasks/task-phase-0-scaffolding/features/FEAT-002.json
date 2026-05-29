@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Create FastAPI backend with /health endpoint, pydantic-settings config, and CORS setup",
+  "status": "pending",
+  "steps": [
+    "Create backend/pyproject.toml with project name 'aiumind-backend', Python >=3.11, dependencies: fastapi[standard]>=0.115, uvicorn[standard]>=0.30, pydantic>=2.0, pydantic-settings>=2.0, python-dotenv>=1.0. Dev dependencies: ruff>=0.5, black>=24, pyright>=1.1, pytest>=8, httpx>=0.27. Include [tool.ruff] config with line-length=100 and select=['E','F','W','I']. Include [tool.black] config with line-length=100. Include [tool.pyright] with pythonVersion='3.11' and typeCheckingMode='basic'.",
+    "Create backend/app/__init__.py (empty)",
+    "Create backend/app/core/__init__.py (empty)",
+    "Create backend/app/core/config.py with a Settings class using pydantic-settings BaseSettings. Fields: APP_ENV (str, default 'development'), APP_NAME (str, default 'aiumind'), BACKEND_BASE_URL (str, default 'http://localhost:8000'), FRONTEND_BASE_URL (str, default 'http://localhost:3000'), LOG_LEVEL (str, default 'info'), DATABASE_URL (str, default 'postgresql+asyncpg://aiumind:aiumind@localhost:5432/aiumind'), REDIS_URL (str, default 'redis://localhost:6379/0'), CORS_ORIGINS (str, default 'http://localhost:3000'). Add a property cors_origins_list that splits CORS_ORIGINS by comma. Use model_config with env_file='../.env' and env_file_encoding='utf-8'. Export a singleton: settings = Settings()",
+    "Create backend/app/api/__init__.py (empty)",
+    "Create backend/app/api/v1/__init__.py (empty)",
+    "Create backend/app/api/v1/health.py with a router. GET /health returns {'status': 'ok', 'app_name': settings.APP_NAME, 'version': '0.1.0'}",
+    "Create backend/app/main.py: create the FastAPI app with title=settings.APP_NAME, version='0.1.0'. Add CORSMiddleware with allow_origins=settings.cors_origins_list, allow_credentials=True, allow_methods=['*'], allow_headers=['*']. Include the health router at prefix '/health' with tag 'system'. Also include it at '/api/v1/health' (the canonical API path).",
+    "Create backend/tests/__init__.py (empty)",
+    "Create backend/tests/test_health.py: use httpx.AsyncClient with the FastAPI app to test GET /health returns 200 with status='ok' and app_name='aiumind'",
+    "Install backend dependencies with: cd backend && uv venv --python 3.11 && source .venv/bin/activate && uv pip install -e '.[dev]'",
+    "Run ruff check on the backend code to verify no lint errors",
+    "Run the test: cd backend && source .venv/bin/activate && python -m pytest tests/ -v"
+  ],
+  "acceptance_criteria": [
+    "backend/pyproject.toml exists with correct project metadata and dependencies",
+    "backend/app/main.py creates a FastAPI app with CORS configured",
+    "backend/app/core/config.py has a Settings class reading from environment",
+    "GET /health returns JSON with status='ok', app_name='aiumind', version='0.1.0'",
+    "ruff check passes with no errors",
+    "pytest test_health.py passes"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && ruff check .",
+    "Run: cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && python -m pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
