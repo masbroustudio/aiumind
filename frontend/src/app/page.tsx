@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 function HealthStatus() {
   const [status, setStatus] = useState<"loading" | "connected" | "disconnected">("loading");
@@ -63,6 +66,12 @@ export default function Home() {
         </p>
       </div>
       <HealthStatus />
+      <Link href="/login">
+        <Button className="h-9 gap-2 px-4">
+          Get Started
+          <ArrowRight className="size-4" />
+        </Button>
+      </Link>
     </div>
   );
 }
