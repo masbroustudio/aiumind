@@ -81,15 +81,12 @@ class AIService:
         prompt = TAGS_PROMPT.format(title=title, content=content)
         messages = [{"role": "user", "content": prompt}]
 
-        # Determine the provider chain key for caching
-        # Use the preferred provider + order to build a stable cache key
-        chain_key = preferred_provider or ",".join(
-            name for name in self._router._order if name in self._router._providers
-        )
+        # Build a stable cache key based only on the kind and prompt content,
+        # so the cache hit is independent of which provider serves the request.
+        cache_key = RedisCache.build_key("tags", "default", prompt)
 
         # Check cache
         if self._cache:
-            cache_key = RedisCache.build_key("tags", chain_key, prompt)
             cached = await self._cache.get(cache_key)
             if cached:
                 try:
@@ -107,9 +104,8 @@ class AIService:
         # Parse JSON array from response
         tags = self._parse_tags(response.content)
 
-        # Cache result using actual provider/model from response
+        # Cache result using the same stable key
         if self._cache:
-            cache_key = RedisCache.build_key("tags", f"{response.provider}:{response.model}", prompt)
             await self._cache.set(cache_key, json.dumps(tags), ttl=settings.AI_CACHE_TTL_S)
 
         # Log usage event
