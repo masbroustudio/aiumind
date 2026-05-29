@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-1-auth",
+  "task_description": "Implement Phase 1 (Database & Auth) of aiumind: SQLAlchemy models + Alembic migrations for users/refresh_tokens/user_settings, auth service with argon2 + JWT + refresh rotation, five auth API endpoints, and frontend login/register pages with auth provider and protected routes.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}
