@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
@@ -9,8 +9,11 @@ from app.core.database import get_db
 from app.models.user import User
 from app.schemas.edge import EdgeCreate
 from app.schemas.node import NodeCreate, NodeListResponse, NodeResponse, NodeUpdate
+from app.schemas.search import SuggestionsResponse
 from app.services import edge as edge_service
 from app.services import node as node_service
+from app.services import search as search_service
+from app.services.embedding_task import embed_node
 
 router = APIRouter()
 
@@ -18,11 +21,13 @@ router = APIRouter()
 @router.post("", response_model=NodeResponse, status_code=status.HTTP_201_CREATED)
 async def create_node(
     body: NodeCreate,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     node = await node_service.create_node(db, current_user.id, body)
     await db.commit()
+    background_tasks.add_task(embed_node, node.id, current_user.id)
     return node
 
 
@@ -141,12 +146,29 @@ async def get_node(
 async def update_node(
     node_id: uuid.UUID,
     body: NodeUpdate,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     node = await node_service.update_node(db, node_id, current_user.id, body)
     await db.commit()
+    # Re-embed if content or title changed
+    if body.content is not None or body.title is not None:
+        background_tasks.add_task(embed_node, node.id, current_user.id)
     return node
+
+
+@router.get("/{node_id}/suggestions", response_model=SuggestionsResponse)
+async def get_suggestions(
+    node_id: uuid.UUID,
+    limit: int = Query(default=5, ge=1, le=20),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> SuggestionsResponse:
+    """Get link suggestions for a node based on semantic similarity."""
+    # Verify node exists and belongs to user
+    await node_service.get_node(db, node_id, current_user.id)
+    return await search_service.suggest_links(db, current_user.id, node_id, limit=limit)
 
 
 @router.delete("/{node_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -37,6 +37,16 @@ class Settings(BaseSettings):
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
 
+    # Embeddings / RAG
+    EMBEDDING_PROVIDER: str = "gemini"  # gemini | local
+    EMBEDDING_MODEL: str = "text-embedding-004"
+    EMBEDDING_DIM: int = 768
+    RAG_TOP_K: int = 8
+    RAG_MIN_SCORE: float = 0.25
+    CHUNK_SIZE_TOKENS: int = 600
+    CHUNK_OVERLAP_TOKENS: int = 80
+    GEMINI_API_KEY: str = ""
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
