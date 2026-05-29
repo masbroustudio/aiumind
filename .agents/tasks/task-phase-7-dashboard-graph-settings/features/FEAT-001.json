@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Backend API endpoints for dashboard stats, user settings, data export, and data deletion",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Step 1: Create backend/app/schemas/settings.py with Pydantic models: UserSettingsResponse (preferred_provider, preferred_model, theme), UserSettingsUpdate (all optional fields), DashboardStatsResponse (total_nodes, total_edges, avg_links, most_common_type, type_distribution dict, recent_nodes list), ExportDataResponse (user info, nodes, edges, threads, messages)",
     "Step 2: Create backend/app/api/v1/dashboard.py with GET /dashboard/stats endpoint that queries node count, edge count, calculates avg links per node, finds most common type, returns type distribution (group by node_type), and returns last 10 nodes with their types. Use get_current_user dependency. Query directly with SQLAlchemy in the route or create a small service.",
@@ -24,5 +24,5 @@
     "cd /projects/sandbox/aiumind/backend && python -m pytest tests/ -x --tb=short"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 72 tests pass including 8 new tests. No environment issues. Used SQLAlchemy direct queries in the dashboard endpoint rather than a separate service layer for simplicity."
 }
