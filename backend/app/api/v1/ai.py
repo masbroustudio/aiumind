@@ -1,13 +1,14 @@
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.database import get_db
+from app.middleware.rate_limit import get_ai_rate_limit, limiter
 from app.models.user import User
 from app.repositories.node import get_node_by_id
 from app.schemas.ai import (
@@ -25,7 +26,9 @@ router = APIRouter()
 
 
 @router.post("/summarize")
+@limiter.limit(get_ai_rate_limit())
 async def summarize(
+    request: Request,
     body: SummarizeRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -72,7 +75,9 @@ async def summarize(
 
 
 @router.post("/tags", response_model=TagsResponse)
+@limiter.limit(get_ai_rate_limit())
 async def generate_tags(
+    request: Request,
     body: TagsRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -92,7 +97,9 @@ async def generate_tags(
 
 
 @router.get("/providers", response_model=ProvidersResponse)
+@limiter.limit(get_ai_rate_limit())
 async def list_providers(
+    request: Request,
     current_user: User = Depends(get_current_user),
 ):
     """Get health status of all configured AI providers."""

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.database import get_db
+from app.middleware.rate_limit import get_auth_rate_limit, limiter
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
@@ -46,8 +47,12 @@ def _clear_auth_cookies(response: Response) -> None:
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit(get_auth_rate_limit())
 async def register(
-    body: RegisterRequest, response: Response, db: AsyncSession = Depends(get_db)
+    request: Request,
+    body: RegisterRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
 ):
     existing = await get_user_by_email(db, body.email)
     if existing:
@@ -77,7 +82,13 @@ async def register(
 
 
 @router.post("/login", response_model=UserResponse)
-async def login(body: LoginRequest, response: Response, db: AsyncSession = Depends(get_db)):
+@limiter.limit(get_auth_rate_limit())
+async def login(
+    request: Request,
+    body: LoginRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
     user = await get_user_by_email(db, body.email)
     if not user or not user.password_hash:
         raise HTTPException(
@@ -138,6 +149,7 @@ async def logout(request: Request, response: Response, db: AsyncSession = Depend
 
 
 @router.post("/refresh", response_model=UserResponse)
+@limiter.limit(get_auth_rate_limit())
 async def refresh(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     refresh_cookie = request.cookies.get("refresh_token")
     if not refresh_cookie:

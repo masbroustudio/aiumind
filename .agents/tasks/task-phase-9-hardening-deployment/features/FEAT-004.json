@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-004",
+  "type": "fix",
+  "description": "Address review issues: apply per-route rate limits, fix proxy-aware key_func, create shared Redis client, fix Retry-After header, fix Dockerfile layer ordering, and handle DB pool exhaustion in health endpoint.",
+  "status": "completed",
+  "steps": [
+    "Fix 1 - rate_limit.py: Change key_func from get_remote_address to a custom function that reads X-Forwarded-For",
+    "Fix 2 - auth.py: Import limiter and get_auth_rate_limit, apply @limiter.limit decorator to auth endpoints",
+    "Fix 3 - ai.py: Import limiter and get_ai_rate_limit, apply @limiter.limit decorator to AI endpoints",
+    "Fix 4 - health.py: Create a shared Redis client singleton instead of per-call creation, wrap DB dependency in try/except",
+    "Fix 5 - main.py: Fix Retry-After header to output a numeric seconds value",
+    "Fix 6 - Dockerfile: Fix layer ordering to properly cache dependency layer using requirements export"
+  ],
+  "acceptance_criteria": [
+    "Per-route rate limits are applied to auth and AI endpoints",
+    "Rate limiter key function reads X-Forwarded-For header",
+    "Redis health check uses a shared client",
+    "Retry-After header is a numeric seconds value",
+    "Backend Dockerfile uses two-step dependency install pattern",
+    "Health endpoint handles DB pool exhaustion gracefully",
+    "All tests pass",
+    "Ruff lint passes"
+  ],
+  "verification": [
+    "cd backend && uv run ruff check .",
+    "cd backend && uv run pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": "All 78 tests pass. Replaced get_remote_address with custom _get_client_ip that reads X-Forwarded-For. Used _get_db_optional dependency pattern for health endpoint to avoid 500 on pool exhaustion. Updated test fixtures to override _get_db_optional instead of get_db for health-related tests."
+}

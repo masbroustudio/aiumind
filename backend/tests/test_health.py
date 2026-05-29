@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.core.database import get_db
+from app.api.v1.health import _get_db_optional
 from app.main import app
 
 
@@ -18,12 +18,12 @@ def _mock_db_session():
 def mock_db():
     session = _mock_db_session()
 
-    async def override_get_db():
+    async def override_get_db_optional():
         yield session
 
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[_get_db_optional] = override_get_db_optional
     yield session
-    app.dependency_overrides.pop(get_db, None)
+    app.dependency_overrides.pop(_get_db_optional, None)
 
 
 @pytest.fixture

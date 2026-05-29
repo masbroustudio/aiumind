@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.core.database import get_db
+from app.api.v1.health import _get_db_optional
 from app.main import app
 
 
@@ -20,12 +20,12 @@ def _mock_db_session():
 def mock_db():
     session = _mock_db_session()
 
-    async def override_get_db():
+    async def override_get_db_optional():
         yield session
 
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[_get_db_optional] = override_get_db_optional
     yield session
-    app.dependency_overrides.pop(get_db, None)
+    app.dependency_overrides.pop(_get_db_optional, None)
 
 
 @pytest.mark.asyncio
@@ -105,13 +105,12 @@ async def test_health_degraded_when_redis_fails(mock_db):
 async def test_rate_limit_returns_429(mock_db):
     """Rate limiter returns 429 with Retry-After header when limit is exceeded."""
     from slowapi import Limiter
-    from slowapi.util import get_remote_address
 
-    from app.middleware.rate_limit import limiter
+    from app.middleware.rate_limit import _get_client_ip, limiter
 
     # Create a fresh limiter with a very low limit for testing
     test_limiter = Limiter(
-        key_func=get_remote_address,
+        key_func=_get_client_ip,
         default_limits=["2/minute"],
     )
 
@@ -132,6 +131,8 @@ async def test_rate_limit_returns_429(mock_db):
         assert r2.status_code == 200
         assert r3.status_code == 429
         assert "Retry-After" in r3.headers
+        # Verify Retry-After is a numeric value (HTTP spec compliant)
+        assert r3.headers["Retry-After"] == "60"
     finally:
         # Restore original limiter
         app.state.limiter = limiter

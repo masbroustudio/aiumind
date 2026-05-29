@@ -37,12 +37,11 @@ app.state.limiter = limiter
 
 
 def _rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
-    retry_after = str(exc.detail.split("per")[1].strip()) if "per" in str(exc.detail) else "60"
     response = JSONResponse(
         {"error": f"Rate limit exceeded: {exc.detail}"},
         status_code=429,
     )
-    response.headers["Retry-After"] = retry_after
+    response.headers["Retry-After"] = "60"
     return response
 
 
