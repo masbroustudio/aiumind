@@ -1,0 +1,24 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Install new backend dependencies (structlog, sentry-sdk, slowapi) and verify existing tests still pass with the updated dependency set.",
+  "status": "in_progress",
+  "steps": [
+    "Add the following dependencies to backend/pyproject.toml [project.dependencies]: structlog>=24.0, sentry-sdk[fastapi]>=2.0, slowapi>=0.1.9",
+    "Run: cd backend && uv pip install -e '.[dev]' to install everything",
+    "Run: cd backend && uv run pytest tests/ -v to confirm existing 72 tests still pass",
+    "Run: cd backend && uv run ruff check . to confirm no lint issues"
+  ],
+  "acceptance_criteria": [
+    "All 3 new packages are in pyproject.toml dependencies",
+    "uv pip install succeeds without errors",
+    "All existing tests pass (pytest exit code 0)",
+    "Ruff lint passes"
+  ],
+  "verification": [
+    "cd backend && uv run pytest tests/ -v",
+    "cd backend && uv run ruff check ."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
