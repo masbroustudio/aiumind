@@ -1,0 +1,32 @@
+{
+  "project_type": "Full-stack app: FastAPI (backend) + Next.js 15 App Router (frontend) + PostgreSQL + Redis",
+  "language": "Python 3.11 (backend), TypeScript (frontend)",
+  "build_system": "uv (Python), pnpm (frontend), no monorepo tool",
+  "test_framework": "pytest with pytest-asyncio and httpx (backend); no frontend tests yet",
+  "build_command": "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && ruff check . && cd /projects/sandbox/aiumind/frontend && pnpm build",
+  "test_command": "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && pytest tests/ -v",
+  "verification_instructions": "1. Run backend tests: cd backend && pytest tests/ -v. 2. Run ruff check on backend. 3. Run frontend build: cd frontend && pnpm build. 4. Optionally run frontend lint: pnpm lint.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Backend: cd backend && source .venv/bin/activate && uv pip install -e '.[dev]'. Frontend: cd frontend && pnpm install.",
+  "environment_constraints": "OPEN_INTERNET - full network access. Docker available but no Docker daemon running (cannot spin up Postgres for integration tests). Tests must mock DB or use SQLite for unit tests. Python 3.11, Node 22, pnpm available.",
+  "contribution_requirements": "Follow existing patterns: pydantic-settings for config, FastAPI APIRouter for endpoints, httpx ASGITransport for tests. Frontend uses shadcn/ui base-nova style, Tailwind v4 CSS variables, dark metallic theme.",
+  "key_patterns": "Backend: app/core/config.py (Settings class with pydantic-settings), app/api/v1/ for route modules, tests/ with pytest-asyncio + httpx AsyncClient. Frontend: src/app/ App Router, src/components/ui/ shadcn components, src/lib/utils.ts (cn helper), @/* path alias, dark theme CSS variables in globals.css.",
+  "relevant_files": [
+    "backend/pyproject.toml",
+    "backend/app/main.py",
+    "backend/app/core/config.py",
+    "backend/app/api/v1/health.py",
+    "backend/tests/test_health.py",
+    "frontend/package.json",
+    "frontend/src/app/layout.tsx",
+    "frontend/src/app/page.tsx",
+    "frontend/src/app/globals.css",
+    "frontend/src/lib/utils.ts",
+    "frontend/src/components/ui/button.tsx",
+    "frontend/components.json",
+    "frontend/tsconfig.json",
+    "infra/docker-compose.yml",
+    ".env.example"
+  ],
+  "directory_structure": "Root: backend/ (FastAPI app in app/, tests in tests/, .venv present), frontend/ (Next.js in src/app/, components in src/components/ui/, lib in src/lib/), infra/ (docker-compose.yml for Postgres+Redis), .env.example at root."
+}
