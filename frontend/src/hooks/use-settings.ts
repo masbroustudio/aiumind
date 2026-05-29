@@ -26,13 +26,13 @@ export function useUpdateSettings() {
 
 export function useExportData() {
   return useMutation({
-    mutationFn: () => exportData(),
-    onSuccess: (blob) => {
+    mutationFn: async () => {
+      const data = await exportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const date = new Date().toISOString().split("T")[0];
       a.href = url;
-      a.download = `aiumind-export-${date}.json`;
+      a.download = `aiumind-export-${new Date().toISOString().split("T")[0]}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

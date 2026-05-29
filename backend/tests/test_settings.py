@@ -109,7 +109,7 @@ async def test_update_user_settings(mock_db, fake_user, auth_headers):
 
     # After update, the mock should reflect new values
     async def mock_refresh(obj):
-        obj.preferred_provider = "openai"
+        obj.preferred_provider = "groq"
         obj.theme = "light"
 
     mock_db.refresh = AsyncMock(side_effect=mock_refresh)
@@ -121,13 +121,13 @@ async def test_update_user_settings(mock_db, fake_user, auth_headers):
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.patch(
                 "/api/v1/users/me/settings",
-                json={"preferred_provider": "openai", "theme": "light"},
+                json={"preferred_provider": "groq", "theme": "light"},
                 headers=auth_headers,
             )
 
     assert response.status_code == 200
     data = response.json()
-    assert data["preferred_provider"] == "openai"
+    assert data["preferred_provider"] == "groq"
     assert data["theme"] == "light"
 
 
@@ -238,23 +238,7 @@ async def test_export_user_data(mock_db, fake_user, auth_headers):
 @pytest.mark.asyncio
 async def test_delete_user_data(mock_db, fake_user, auth_headers):
     """Test DELETE /api/v1/users/me/data returns 204."""
-    # Mock the thread query to return some thread ids
-    thread_id = uuid.uuid4()
-    call_count = 0
-
-    async def mock_execute(stmt):
-        nonlocal call_count
-        call_count += 1
-        result = MagicMock()
-        # The 4th execute call is the thread IDs select
-        if call_count == 4:
-            result.all.return_value = [(thread_id,)]
-        else:
-            result.all.return_value = []
-            result.scalar.return_value = 0
-        return result
-
-    mock_db.execute = AsyncMock(side_effect=mock_execute)
+    mock_db.execute = AsyncMock()
 
     with patch("app.api.deps.get_user_by_id", new_callable=AsyncMock) as mock_get_user:
         mock_get_user.return_value = fake_user
@@ -267,6 +251,9 @@ async def test_delete_user_data(mock_db, fake_user, auth_headers):
             )
 
     assert response.status_code == 204
+    # Should have 3 delete calls: edges, nodes, chat_threads
+    assert mock_db.execute.call_count == 3
+    mock_db.commit.assert_awaited_once()
 
 
 @pytest.mark.asyncio

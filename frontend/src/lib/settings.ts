@@ -23,11 +23,8 @@ export async function updateSettings(data: UserSettingsUpdate): Promise<UserSett
   });
 }
 
-export async function exportData(): Promise<Blob> {
-  const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
-  const res = await fetch(`${API_BASE}/users/me/export`, { credentials: "include" });
-  if (!res.ok) throw new Error("Export failed");
-  return res.blob();
+export async function exportData(): Promise<Record<string, unknown>> {
+  return apiFetch<Record<string, unknown>>("/users/me/export");
 }
 
 export async function deleteAllData(): Promise<void> {

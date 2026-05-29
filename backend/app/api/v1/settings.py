@@ -10,7 +10,6 @@ from app.models.chat_message import ChatMessage
 from app.models.chat_thread import ChatThread
 from app.models.edge import Edge
 from app.models.node import Node
-from app.models.node_chunk import NodeChunk
 from app.models.user import User
 from app.models.user_settings import UserSettings
 from app.schemas.settings import (
@@ -113,26 +112,13 @@ async def delete_user_data(
 ):
     user_id = current_user.id
 
-    # Delete node chunks
-    await db.execute(delete(NodeChunk).where(NodeChunk.user_id == user_id))
-
-    # Delete edges
+    # Delete edges (no cascade from nodes, so must be explicit)
     await db.execute(delete(Edge).where(Edge.user_id == user_id))
 
-    # Delete nodes
+    # Delete nodes (cascades to node_chunks via FK)
     await db.execute(delete(Node).where(Node.user_id == user_id))
 
-    # Delete chat messages (via threads)
-    thread_result = await db.execute(
-        select(ChatThread.id).where(ChatThread.user_id == user_id)
-    )
-    thread_ids = [row[0] for row in thread_result.all()]
-    if thread_ids:
-        await db.execute(
-            delete(ChatMessage).where(ChatMessage.thread_id.in_(thread_ids))
-        )
-
-    # Delete chat threads
+    # Delete chat threads (cascades to chat_messages via FK)
     await db.execute(delete(ChatThread).where(ChatThread.user_id == user_id))
 
     await db.commit()

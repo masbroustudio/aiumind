@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -13,9 +14,9 @@ class UserSettingsResponse(BaseModel):
 
 
 class UserSettingsUpdate(BaseModel):
-    preferred_provider: str | None = None
+    preferred_provider: Literal["auto", "cerebras", "groq", "gemini"] | None = None
     preferred_model: str | None = None
-    theme: str | None = None
+    theme: Literal["dark", "light", "system"] | None = None
 
 
 class RecentNode(BaseModel):
