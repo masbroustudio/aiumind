@@ -17,6 +17,23 @@ export class ApiError extends Error {
   }
 }
 
+// Promise-sharing pattern: collapse concurrent refresh attempts into one request
+let refreshPromise: Promise<boolean> | null = null;
+
+async function doRefresh(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((res) => res.ok)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -29,11 +46,8 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 
   // On 401, try refresh once then retry
   if (res.status === 401 && !path.includes("/auth/refresh")) {
-    const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
-    if (refreshRes.ok) {
+    const refreshed = await doRefresh();
+    if (refreshed) {
       const retryRes = await fetch(`${API_BASE}${path}`, {
         ...options,
         credentials: "include",

@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models import Base
 
 
+# TODO: Add periodic cleanup of revoked/expired refresh tokens.
+# Stale rows accumulate unbounded. Implement as a background task in a later phase.
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 

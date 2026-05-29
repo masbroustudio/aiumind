@@ -91,6 +91,12 @@ async def login(body: LoginRequest, response: Response, db: AsyncSession = Depen
             detail="Invalid credentials",
         )
 
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account deactivated",
+        )
+
     user_id_str = str(user.id)
     access_token = AuthService.create_access_token(user_id_str)
     refresh_token = AuthService.create_refresh_token(user_id_str)
@@ -156,6 +162,9 @@ async def refresh(request: Request, response: Response, db: AsyncSession = Depen
 
     from sqlalchemy import select, update
 
+    # TODO: Use SELECT ... FOR UPDATE or token-family-based revocation to close
+    # the race window where concurrent refresh requests can both pass the
+    # revocation check before either commits. Acceptable for Phase 1.
     token_hash = AuthService.hash_refresh_token(refresh_cookie)
     result = await db.execute(
         select(RefreshToken).where(
@@ -189,6 +198,12 @@ async def refresh(request: Request, response: Response, db: AsyncSession = Depen
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account deactivated",
         )
 
     new_access = AuthService.create_access_token(user_id_str)

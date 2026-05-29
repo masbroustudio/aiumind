@@ -1,8 +1,13 @@
+import logging
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+
+_DEFAULT_JWT_SECRET = "change-me-please-use-a-long-random-string"
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -22,7 +27,7 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:3000"
 
     # Auth / JWT
-    JWT_SECRET: str = "change-me-please-use-a-long-random-string"
+    JWT_SECRET: str = _DEFAULT_JWT_SECRET
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_TTL_MIN: int = 15
     REFRESH_TOKEN_TTL_DAYS: int = 14
@@ -38,3 +43,11 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# Warn if JWT_SECRET is still the default in non-development environments
+if settings.JWT_SECRET == _DEFAULT_JWT_SECRET and settings.APP_ENV != "development":
+    logger.warning(
+        "JWT_SECRET is set to the default value. "
+        "This is insecure for non-development environments. "
+        "Set a strong, random JWT_SECRET via environment variable."
+    )
