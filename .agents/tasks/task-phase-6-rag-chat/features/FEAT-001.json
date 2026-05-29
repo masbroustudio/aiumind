@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Backend: Chat models, migration, schemas, repository, RAG service, and chat API endpoints. This feature implements the full backend for Phase 6: chat_threads and chat_messages models, Alembic migration 005, Pydantic schemas for threads/messages/SSE events, a chat repository for CRUD, a RAG chat service that orchestrates retrieval + LLM streaming, and the /chat/* API endpoints (thread CRUD + /chat/stream SSE).",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "1. Add CHAT_MEMORY_TURNS config to backend/app/core/config.py (default 8) - this controls how many recent messages to include as conversation history",
     "2. Add RAG prompt templates to backend/app/services/llm/prompts.py: RAG_SYSTEM (knowledge assistant, cite in brackets, context-only answers) and RAG_USER (context + history + question template)",
@@ -31,5 +31,5 @@
     "cd /projects/sandbox/aiumind/backend && ruff check app/"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 64 tests pass (7 new chat tests + 57 existing). Ruff linting passes clean. pyenv global 3.11.15 was required and pip install -e '.[dev]' was needed to set up dependencies. pytest-asyncio 1.4.0 installed with mode=auto working correctly."
 }
