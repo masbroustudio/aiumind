@@ -7,6 +7,7 @@ import { useNode } from "@/hooks/use-nodes";
 import { useEdges, useCreateEdge, useDeleteEdge } from "@/hooks/use-edges";
 import { useNodes } from "@/hooks/use-nodes";
 import { NodeBadge } from "@/components/nodes/node-badge";
+import { NodeSuggestions } from "@/components/nodes/node-suggestions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -229,6 +230,9 @@ export default function NodeDetailPage() {
           <p className="text-sm text-muted-foreground">No connections yet.</p>
         )}
       </div>
+
+      {/* Similar Nodes */}
+      <NodeSuggestions nodeId={id} />
     </div>
   );
 }

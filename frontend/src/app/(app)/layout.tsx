@@ -3,12 +3,13 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Brain, LogOut } from "lucide-react";
+import { LayoutDashboard, Search, Brain, LogOut } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/search", label: "Search", icon: Search },
   { href: "/nodes", label: "Nodes", icon: Brain },
 ];
 
