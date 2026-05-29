@@ -3,5 +3,7 @@
   "task_description": "Implement Phase 6 (RAG Chat with Memory & Citations) - chat_threads/chat_messages models + migration, retrieval pipeline (embed -> vector search -> fuse -> threshold -> context assembly), /chat/stream SSE endpoint, thread CRUD, short-term memory window, and frontend /chat page with thread sidebar, streaming messages, citation chips, and suggested prompts.",
   "status": "in_progress",
   "feature_order": ["FEAT-001", "FEAT-002"],
-  "blocked_reason": null
+  "blocked_reason": null,
+  "review_fixes_applied": true,
+  "review_findings": "All 7 review issues addressed in commit ccac11e: duplicate question in prompt, N+1 queries, thread updated_at staleness, token counting comment, silent commit failure TODO, thread ownership HTTP 404, and fetchThreads envelope mismatch."
 }
