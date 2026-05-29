@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.edge import Edge
@@ -34,7 +35,14 @@ async def create_edge(
             detail="Target node not found",
         )
 
-    return await edge_repo.create_edge(db, user_id, data)
+    try:
+        return await edge_repo.create_edge(db, user_id, data)
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Edge already exists (duplicate source, target, and relation)",
+        )
 
 
 async def list_edges(

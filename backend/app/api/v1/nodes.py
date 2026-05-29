@@ -47,37 +47,6 @@ async def list_nodes(
     )
 
 
-@router.get("/{node_id}", response_model=NodeResponse)
-async def get_node(
-    node_id: uuid.UUID,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    return await node_service.get_node(db, node_id, current_user.id)
-
-
-@router.patch("/{node_id}", response_model=NodeResponse)
-async def update_node(
-    node_id: uuid.UUID,
-    body: NodeUpdate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    node = await node_service.update_node(db, node_id, current_user.id, body)
-    await db.commit()
-    return node
-
-
-@router.delete("/{node_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_node(
-    node_id: uuid.UUID,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    await node_service.delete_node(db, node_id, current_user.id)
-    await db.commit()
-
-
 @router.post("/seed-demo", response_model=list[NodeResponse], status_code=status.HTTP_201_CREATED)
 async def seed_demo(
     db: AsyncSession = Depends(get_db),
@@ -157,3 +126,34 @@ async def seed_demo(
 
     await db.commit()
     return created_nodes
+
+
+@router.get("/{node_id}", response_model=NodeResponse)
+async def get_node(
+    node_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return await node_service.get_node(db, node_id, current_user.id)
+
+
+@router.patch("/{node_id}", response_model=NodeResponse)
+async def update_node(
+    node_id: uuid.UUID,
+    body: NodeUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    node = await node_service.update_node(db, node_id, current_user.id, body)
+    await db.commit()
+    return node
+
+
+@router.delete("/{node_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_node(
+    node_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    await node_service.delete_node(db, node_id, current_user.id)
+    await db.commit()

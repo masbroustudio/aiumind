@@ -19,14 +19,24 @@ export function NodeCard({ node, onEdit, onDelete }: NodeCardProps) {
     year: "numeric",
   });
 
+  const isOptimistic = node.id.startsWith("temp-");
+
   return (
     <div className="group relative flex flex-col gap-3 rounded-xl border border-border/50 bg-card p-4 transition-colors hover:border-border">
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/nodes/${node.id}`} className="flex-1 min-w-0">
-          <h3 className="truncate text-sm font-medium text-foreground group-hover:text-gold transition-colors">
-            {node.title}
-          </h3>
-        </Link>
+        {isOptimistic ? (
+          <div className="flex-1 min-w-0">
+            <h3 className="truncate text-sm font-medium text-foreground/50">
+              {node.title}
+            </h3>
+          </div>
+        ) : (
+          <Link href={`/nodes/${node.id}`} className="flex-1 min-w-0">
+            <h3 className="truncate text-sm font-medium text-foreground group-hover:text-gold transition-colors">
+              {node.title}
+            </h3>
+          </Link>
+        )}
         <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
           {onEdit && (
             <button
