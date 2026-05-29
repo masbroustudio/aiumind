@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Frontend: Install TanStack Query, create nodes API client, /nodes list page with filters/search, create/edit dialog (sheet), /nodes/[id] detail page with edges, NodeCard and NodeBadge components with type->icon/color mapping, optimistic mutations, and navigation updates",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "1. Install TanStack Query: run 'pnpm add @tanstack/react-query' in frontend/. Create a QueryClientProvider wrapper in frontend/src/components/providers/query-provider.tsx and add it to frontend/src/app/layout.tsx wrapping children (inside AuthProvider).",
     "2. Install shadcn Sheet/Dialog, Badge, Textarea, Select, Separator, Skeleton, ScrollArea, DropdownMenu components needed for the nodes UI. Run appropriate shadcn add commands or create them manually following the existing shadcn pattern in components/ui/.",
