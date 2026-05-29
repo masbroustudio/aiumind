@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "chore",
   "description": "Add pre-commit config, GitHub Actions CI workflow, and final commit",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create .pre-commit-config.yaml at repo root with: (1) ruff hook (ruff-pre-commit) for linting and formatting Python in backend/. (2) black hook for Python formatting in backend/. (3) eslint via local hook running 'pnpm lint' in frontend/. (4) prettier via local hook for frontend/ formatting.",
     "Create .github/workflows/ci.yml: Trigger on push to main and on pull_request. Jobs: (1) 'backend-lint' - checkout, setup python 3.11, install uv, cd backend, uv venv, uv pip install -e '.[dev]', run ruff check ., run pyright. (2) 'frontend-lint' - checkout, setup node 22, install pnpm, cd frontend, pnpm install, pnpm lint, pnpm exec tsc --noEmit.",
