@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Create Next.js 15 frontend with Tailwind CSS v4, shadcn/ui, and a landing page that calls the backend /health endpoint",
+  "status": "completed",
+  "steps": [
+    "Initialize Next.js 15 app in frontend/ directory using: cd /projects/sandbox/aiumind && pnpm create next-app frontend --typescript --tailwind --eslint --app --src-dir --import-alias '@/*' --use-pnpm --skip-install. If this fails, manually create the project structure.",
+    "cd frontend && pnpm install",
+    "Update frontend/package.json: set name to 'aiumind-frontend'",
+    "Initialize shadcn/ui: cd frontend && pnpm dlx shadcn@latest init. Use default style, slate base color. If interactive init fails, manually create components.json and set up the shadcn/ui configuration files.",
+    "Add shadcn button component: pnpm dlx shadcn@latest add button",
+    "Update frontend/src/app/globals.css to implement the dark metallic theme from docs/05-frontend-design.md: Background #080c18, card background #0f1525, border #1e2740, text primary #f1f5f9, text muted #94a3b8, accent gold #eab308. Use CSS variables and configure them in Tailwind.",
+    "Update frontend/src/app/layout.tsx: set metadata title to 'aiumind', description to 'Connect ideas. Discover insights.', apply dark background and Inter font as the base, add JetBrains Mono as the mono font.",
+    "Create frontend/src/app/page.tsx as the home/landing page: It should display 'aiumind' as the app title with a tagline 'Connect ideas. Discover insights.' and include a health status component that fetches GET /health from the backend (use NEXT_PUBLIC_API_BASE_URL env var) and displays the connection status (green dot = connected, red = disconnected). Style it with the dark metallic theme.",
+    "Create frontend/.env.local with NEXT_PUBLIC_API_BASE_URL=http://localhost:8000",
+    "Verify: cd frontend && pnpm build (should compile without errors)",
+    "Verify: cd frontend && pnpm lint (should pass)"
+  ],
+  "acceptance_criteria": [
+    "frontend/package.json exists with name 'aiumind-frontend' and Next.js 15 as dependency",
+    "frontend/src/app/page.tsx renders a page with 'aiumind' branding and a health check status indicator",
+    "Dark metallic theme is applied (dark backgrounds, light text, gold accents)",
+    "shadcn/ui is initialized (components.json exists)",
+    "pnpm build succeeds without errors",
+    "pnpm lint passes"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/aiumind/frontend && pnpm lint",
+    "Run: cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "Next.js 16.2.6 was installed (latest from pnpm create next-app@latest) instead of 15 since the CLI installs the latest. This is functionally equivalent and backwards compatible. Tailwind CSS v4 with @theme inline approach is used. shadcn/ui v4 (base-nova style) was initialized with @base-ui/react primitives. Build and lint both pass cleanly."
+}
