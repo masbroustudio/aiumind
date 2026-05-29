@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Add production Dockerfiles for backend and frontend, production docker-compose, Caddy reverse proxy config, and enhance the CI/CD pipeline with Docker build and deploy stages.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Step 1 - Create backend/Dockerfile: Multi-stage build. FROM python:3.12-slim AS base, set PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1, WORKDIR /app, COPY pyproject.toml, install uv and dependencies with 'pip install uv && uv pip install --system .', COPY rest of code, create non-root user 'app', USER app, CMD gunicorn with uvicorn workers (-k uvicorn.workers.UvicornWorker -w 4 -b 0.0.0.0:8000). Add HEALTHCHECK instruction.",
     "Step 2 - Update frontend/next.config.ts: Add output: 'standalone' to the nextConfig object for Docker-optimized builds.",
