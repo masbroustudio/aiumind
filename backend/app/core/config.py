@@ -37,6 +37,19 @@ class Settings(BaseSettings):
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
 
+    # AI / LLM Router
+    AI_PROVIDER_ORDER: str = "cerebras,groq,gemini"
+    CEREBRAS_API_KEY: str = ""
+    CEREBRAS_MODEL: str = "llama-4-scout-17b-16e-instruct"
+    CEREBRAS_BASE_URL: str = "https://api.cerebras.ai/v1"
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GEMINI_MODEL: str = "gemini-2.0-flash"
+    AI_REQUEST_TIMEOUT_S: int = 30
+    AI_MAX_TOKENS: int = 1024
+    AI_CACHE_TTL_S: int = 3600
+
     # Embeddings / RAG
     EMBEDDING_PROVIDER: str = "gemini"  # gemini | local
     EMBEDDING_MODEL: str = "text-embedding-004"
