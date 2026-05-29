@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Create monorepo layout, git branch, .env.example, and infra/docker-compose.yml for local Postgres+Redis",
+  "status": "completed",
+  "steps": [
+    "Create and checkout a new git branch 'feat/phase-0-scaffolding' from main",
+    "Create directory structure: frontend/, backend/, backend/app/, backend/app/core/, backend/app/api/, backend/app/api/v1/, backend/tests/, infra/",
+    "Create .env.example at repo root with all variables from docs/13-env-reference.md, replacing 'NexusMind' with 'aiumind' in APP_NAME and NEXT_PUBLIC_APP_NAME. Use 'aiumind' for database name too (postgresql+asyncpg://aiumind:aiumind@localhost:5432/aiumind)",
+    "Create infra/docker-compose.yml with: (1) db service using pgvector/pgvector:pg16 image, POSTGRES_USER=aiumind, POSTGRES_PASSWORD=aiumind, POSTGRES_DB=aiumind, port 5432, healthcheck with pg_isready, volume pgdata. (2) redis service using redis:7-alpine, port 6379",
+    "Create a root .gitignore that covers Python (__pycache__, .venv, *.pyc, .env), Node (node_modules, .next, .env.local), and IDE files"
+  ],
+  "acceptance_criteria": [
+    "Branch feat/phase-0-scaffolding exists and is checked out",
+    "Directory structure frontend/, backend/app/core/, backend/app/api/v1/, backend/tests/, infra/ all exist",
+    ".env.example contains all required variables with 'aiumind' branding",
+    "infra/docker-compose.yml defines db (pgvector:pg16) and redis (redis:7-alpine) services with correct config",
+    ".gitignore covers Python, Node, and IDE artifacts"
+  ],
+  "verification": [
+    "Run: cat .env.example | grep APP_NAME to confirm 'aiumind'",
+    "Run: ls frontend backend/app/core backend/app/api/v1 backend/tests infra to confirm directories exist",
+    "Run: cat infra/docker-compose.yml to confirm valid YAML with db and redis services"
+  ],
+  "blocked_reason": null,
+  "findings": "Branch created from main successfully. All directories created with .gitkeep files. Docker cannot be run in sandbox but docker-compose.yml is valid YAML. No build/test commands needed for this scaffolding feature."
+}
