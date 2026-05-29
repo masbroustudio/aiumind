@@ -6,13 +6,13 @@ const API_BASE =
 // --- Types ---
 
 export interface SummarizeRequest {
-  content: string;
+  text: string;
   max_length?: number;
 }
 
 export interface TagsRequest {
   title: string;
-  content?: string;
+  content: string;
 }
 
 export interface TagsResponse {

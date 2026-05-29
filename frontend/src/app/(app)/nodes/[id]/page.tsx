@@ -45,7 +45,7 @@ export default function NodeDetailPage() {
     setIsSummarizing(true);
     try {
       await streamSummarize(
-        { content: node.content },
+        { text: node.content },
         (delta) => setSummaryText((prev) => prev + delta),
         (meta) => setSummaryMeta(meta)
       );

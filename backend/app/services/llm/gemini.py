@@ -100,22 +100,31 @@ class GeminiProvider(LLMProvider):
         )
 
         loop = asyncio.get_event_loop()
-        response_iter = await loop.run_in_executor(
-            None,
-            lambda: self._client.models.generate_content_stream(
-                model=self._model,
-                contents=user_content,
-                config=config,
-            ),
-        )
+        queue: asyncio.Queue[str | None] = asyncio.Queue()
 
-        def _iter_chunks():
-            for chunk in response_iter:
-                if chunk.text:
-                    yield chunk.text
+        def _produce_chunks():
+            """Run the blocking SDK iteration in a thread and push chunks to the queue."""
+            try:
+                response_iter = self._client.models.generate_content_stream(
+                    model=self._model,
+                    contents=user_content,
+                    config=config,
+                )
+                for chunk in response_iter:
+                    if chunk.text:
+                        loop.call_soon_threadsafe(queue.put_nowait, chunk.text)
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, None)
 
-        for text in _iter_chunks():
-            yield text
+        # Start the blocking iteration in a background thread
+        asyncio.get_event_loop().run_in_executor(None, _produce_chunks)
+
+        # Yield chunks as they arrive from the queue
+        while True:
+            item = await queue.get()
+            if item is None:
+                break
+            yield item
 
     async def healthy(self) -> bool:
         return bool(self._api_key)

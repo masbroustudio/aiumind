@@ -1,11 +1,18 @@
 import uuid
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 
 class SummarizeRequest(BaseModel):
     text: str | None = None
     node_id: uuid.UUID | None = None
+
+    @field_validator("text")
+    @classmethod
+    def text_max_length(cls, v: str | None) -> str | None:
+        if v is not None and len(v) > 50000:
+            raise ValueError("text must be at most 50000 characters")
+        return v
 
     @model_validator(mode="after")
     def check_one_provided(self):

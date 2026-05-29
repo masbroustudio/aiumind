@@ -69,7 +69,7 @@ export function NodeFormSheet({ open, onOpenChange, editNode }: NodeFormSheetPro
     if (!titleValue) return;
     const result = await tagsMutation.mutateAsync({
       title: titleValue,
-      content: contentValue || undefined,
+      content: contentValue || "",
     });
     setValue("tags", result.tags.join(", "));
   };
