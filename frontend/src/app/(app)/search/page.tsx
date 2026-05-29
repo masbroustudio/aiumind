@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Search as SearchIcon } from "lucide-react";
 import { useSearch } from "@/hooks/use-search";
 import { SearchResultCard } from "@/components/search/search-result-card";
@@ -35,13 +35,13 @@ export default function SearchPage() {
   const [typeFilter, setTypeFilter] = useState("");
 
   // Debounce search input
-  const debounceTimeout = useMemo(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    return (value: string) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setDebouncedSearch(value);
-      }, 300);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
     };
   }, []);
 
@@ -49,9 +49,14 @@ export default function SearchPage() {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
       setSearchInput(value);
-      debounceTimeout(value);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+      timerRef.current = setTimeout(() => {
+        setDebouncedSearch(value);
+      }, 300);
     },
-    [debounceTimeout]
+    []
   );
 
   const searchParams: SearchParams | undefined = debouncedSearch

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Plus, Search, Sparkles } from "lucide-react";
 import { useNodes, useDeleteNode, useSeedDemo } from "@/hooks/use-nodes";
 import { NodeCard } from "@/components/nodes/node-card";
@@ -34,14 +34,13 @@ export default function NodesPage() {
   const [editNode, setEditNode] = useState<Node | null>(null);
 
   // Debounce search input
-  const debounceTimeout = useMemo(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    return (value: string) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setDebouncedSearch(value);
-        setOffset(0);
-      }, 300);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
     };
   }, []);
 
@@ -49,9 +48,15 @@ export default function NodesPage() {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
       setSearchInput(value);
-      debounceTimeout(value);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+      timerRef.current = setTimeout(() => {
+        setDebouncedSearch(value);
+        setOffset(0);
+      }, 300);
     },
-    [debounceTimeout]
+    []
   );
 
   const filters: NodeFilters = {

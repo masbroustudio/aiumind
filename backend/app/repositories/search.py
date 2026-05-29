@@ -39,25 +39,40 @@ async def semantic_search(
     db: AsyncSession,
     user_id: uuid.UUID,
     query_embedding: list[float],
+    node_type: str | None = None,
+    tags: list[str] | None = None,
     limit: int = 10,
 ) -> list[tuple[uuid.UUID, float]]:
     """Vector similarity search on node_chunks. Returns (node_id, score) tuples.
 
     Groups by node_id, returning the best (lowest distance) score per node.
+    Optionally filters by node_type and tags via a join to the nodes table.
     """
     embedding_str = "[" + ",".join(str(x) for x in query_embedding) + "]"
-    sql = """
-        SELECT node_id, MIN(embedding <=> :embedding::vector) AS distance
-        FROM node_chunks
-        WHERE user_id = :user_id AND embedding IS NOT NULL
-        GROUP BY node_id
+
+    conditions = "nc.user_id = :user_id AND nc.embedding IS NOT NULL"
+    params: dict = {"user_id": user_id, "embedding": embedding_str, "limit": limit}
+
+    join_clause = ""
+    if node_type or tags:
+        join_clause = "JOIN nodes n ON nc.node_id = n.id"
+        if node_type:
+            conditions += " AND n.node_type = :node_type"
+            params["node_type"] = node_type
+        if tags:
+            conditions += " AND n.tags && :tags"
+            params["tags"] = tags
+
+    sql = f"""
+        SELECT nc.node_id, MIN(nc.embedding <=> :embedding::vector) AS distance
+        FROM node_chunks nc
+        {join_clause}
+        WHERE {conditions}
+        GROUP BY nc.node_id
         ORDER BY distance ASC
         LIMIT :limit
     """
-    result = await db.execute(
-        text(sql),
-        {"user_id": user_id, "embedding": embedding_str, "limit": limit},
-    )
+    result = await db.execute(text(sql), params)
     # Convert distance to similarity score (1 - distance)
     return [(row[0], 1.0 - float(row[1])) for row in result.fetchall()]
 
@@ -84,7 +99,7 @@ async def hybrid_search(
         db, user_id, query, node_type=node_type, tags=tags, limit=search_limit
     )
     semantic_results = await semantic_search(
-        db, user_id, query_embedding, limit=search_limit
+        db, user_id, query_embedding, node_type=node_type, tags=tags, limit=search_limit
     )
 
     # Compute RRF scores

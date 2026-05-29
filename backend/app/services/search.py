@@ -52,7 +52,7 @@ async def search(
         embeddings = await embedding_service.embed([query])
         query_embedding = embeddings[0]
         node_ids_scores = await search_repo.semantic_search(
-            db, user_id, query_embedding, limit=limit
+            db, user_id, query_embedding, node_type=node_type, tags=tags, limit=limit
         )
     elif mode == "hybrid":
         embedding_service = get_embedding_service()
@@ -109,15 +109,17 @@ async def suggest_links(
     if not chunks or not any(c.embedding for c in chunks):
         return SuggestionsResponse(suggestions=[])
 
-    # Use the first chunk's embedding as the representative vector
-    representative_embedding = None
-    for chunk in chunks:
-        if chunk.embedding is not None:
-            representative_embedding = chunk.embedding
-            break
-
-    if representative_embedding is None:
+    # Average all chunk embeddings to create a representative vector
+    valid_embeddings = [list(c.embedding) for c in chunks if c.embedding is not None]
+    if not valid_embeddings:
         return SuggestionsResponse(suggestions=[])
+
+    num_embeddings = len(valid_embeddings)
+    dim = len(valid_embeddings[0])
+    representative_embedding = [
+        sum(valid_embeddings[j][i] for j in range(num_embeddings)) / num_embeddings
+        for i in range(dim)
+    ]
 
     # Get already-linked node IDs
     linked_stmt = select(Edge.target_id).where(
@@ -139,7 +141,7 @@ async def suggest_links(
     # Search for similar nodes (get more than needed to account for filtering)
     search_limit = limit + len(linked_ids) + 5
     similar = await search_repo.semantic_search(
-        db, user_id, list(representative_embedding), limit=search_limit
+        db, user_id, representative_embedding, limit=search_limit
     )
 
     # Filter out self and already-linked

@@ -61,3 +61,22 @@ if settings.JWT_SECRET == _DEFAULT_JWT_SECRET and settings.APP_ENV != "developme
         "This is insecure for non-development environments. "
         "Set a strong, random JWT_SECRET via environment variable."
     )
+
+# EMBEDDING_DIM must match both the model output dimension and the VECTOR(N)
+# column defined in the Alembic migration (003_node_chunks_table.py).
+# Gemini text-embedding-004 produces 768-dim vectors.
+# Local models like all-MiniLM-L6-v2 produce 384-dim vectors.
+if settings.EMBEDDING_PROVIDER == "local" and settings.EMBEDDING_DIM == 768:
+    logger.warning(
+        "EMBEDDING_PROVIDER is 'local' but EMBEDDING_DIM is 768. "
+        "Most local models (e.g. all-MiniLM-L6-v2) produce 384-dim vectors. "
+        "Ensure EMBEDDING_DIM matches your model output and the VECTOR(N) column "
+        "in the migration."
+    )
+if settings.EMBEDDING_PROVIDER == "gemini" and settings.EMBEDDING_DIM != 768:
+    logger.warning(
+        f"EMBEDDING_PROVIDER is 'gemini' but EMBEDDING_DIM is {settings.EMBEDDING_DIM}. "
+        "Gemini text-embedding-004 produces 768-dim vectors. "
+        "Ensure EMBEDDING_DIM matches the model output and the VECTOR(N) column "
+        "in the migration."
+    )

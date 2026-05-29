@@ -32,6 +32,9 @@ async def embed_node(node_id: uuid.UUID, user_id: uuid.UUID) -> None:
                 logger.warning(f"Node {node_id} not found for embedding")
                 return
 
+            # Store updated_at to detect concurrent modifications
+            node_updated_at = node.updated_at
+
             # Build text to embed (title + content)
             text_to_embed = node.title
             if node.content:
@@ -50,6 +53,21 @@ async def embed_node(node_id: uuid.UUID, user_id: uuid.UUID) -> None:
                 embeddings = await embedding_service.embed(chunks)
             except Exception as e:
                 logger.error(f"Embedding failed for node {node_id}: {e}")
+                return
+
+            # Re-fetch the node to check if it was updated while we were embedding
+            result = await db.execute(
+                select(Node).where(Node.id == node_id, Node.user_id == user_id)
+            )
+            node_now = result.scalar_one_or_none()
+            if not node_now:
+                logger.warning(f"Node {node_id} was deleted during embedding")
+                return
+            if node_now.updated_at != node_updated_at:
+                logger.info(
+                    f"Node {node_id} was updated during embedding, aborting "
+                    f"(another task will handle the newer version)"
+                )
                 return
 
             # Delete old chunks
