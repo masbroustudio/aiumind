@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Full Dashboard page with metric cards, distribution donut chart, recent nodes, quick actions, and AI status pill",
+  "status": "completed",
+  "steps": [
+    "Step 1: Install recharts and sonner in frontend: pnpm add recharts sonner",
+    "Step 2: Create frontend/src/lib/dashboard.ts with fetchDashboardStats() function calling GET /dashboard/stats, and TypeScript interfaces for DashboardStats (total_nodes, total_edges, avg_links, most_common_type, type_distribution: Record<string,number>, recent_nodes: array of {id, title, node_type, created_at})",
+    "Step 3: Create frontend/src/hooks/use-dashboard.ts with useDashboardStats() hook using React Query",
+    "Step 4: Rewrite frontend/src/app/(app)/dashboard/page.tsx with full dashboard: (a) Metric cards row showing Total Nodes, Connections, Avg Links, Most Common Type using Card component (b) Distribution donut chart using Recharts PieChart colored by NODE_TYPE_CONFIG colors (c) Recent nodes list showing last 10 nodes with NodeBadge and relative time (d) Quick actions row with buttons linking to /nodes (New Node), /search, /graph, /chat (e) AI status pill section reusing useProviders() hook from use-ai.ts",
+    "Step 5: Create a Toaster component in frontend/src/components/providers/ that wraps sonner's Toaster, and add it to the app root layout at frontend/src/app/layout.tsx",
+    "Step 6: Add loading skeletons to dashboard (use Skeleton component already available)"
+  ],
+  "acceptance_criteria": [
+    "Dashboard page renders metric cards, donut chart, recent nodes list, quick actions, and AI provider status",
+    "Donut chart uses Recharts and shows node type distribution with correct colors",
+    "Quick action buttons navigate to the correct pages",
+    "Loading state shows skeletons",
+    "Frontend builds without TypeScript errors: pnpm build succeeds"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build succeeds cleanly. Recharts 3.8.1 and sonner 2.0.7 installed. Used ResponsiveContainer+PieChart for donut. Toaster added to root layout outside providers."
+}

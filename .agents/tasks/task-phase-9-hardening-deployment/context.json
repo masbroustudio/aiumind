@@ -1,0 +1,29 @@
+{
+  "project_type": "Full-stack web app: FastAPI backend + Next.js 16 frontend",
+  "language": "Python 3.11 (backend), TypeScript (frontend)",
+  "build_system": "uv for Python deps (pyproject.toml/hatchling), pnpm for frontend (package.json)",
+  "test_framework": "pytest with pytest-asyncio (backend), no frontend tests yet",
+  "build_command": "cd backend && uv run ruff check . && cd ../frontend && pnpm build",
+  "test_command": "cd backend && uv run pytest tests/ -v",
+  "verification_instructions": "1. Backend: uv run ruff check . && uv run pytest tests/ -v 2. Frontend: pnpm build (type-check included)",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Backend: cd backend && uv venv && uv pip install -e '.[dev]'. Frontend: cd frontend && pnpm install",
+  "environment_constraints": "OPEN_INTERNET network. No Docker daemon available (can create Dockerfiles but cannot build/run). Python 3.11 default, Node.js 22 default, pnpm available.",
+  "contribution_requirements": "Follow existing patterns: FastAPI routers in app/api/v1/, services in app/services/, config via pydantic-settings in app/core/config.py. Tests use httpx ASGITransport with dependency overrides.",
+  "key_patterns": "Backend: ASGI test client pattern with mock DB session overrides. Config from pydantic-settings (env vars). Routers mounted in app/main.py. Frontend: Next.js App Router with route groups (auth), (app), (marketing).",
+  "relevant_files": [
+    "backend/app/main.py",
+    "backend/app/core/config.py",
+    "backend/app/core/database.py",
+    "backend/app/api/v1/health.py",
+    "backend/app/api/deps.py",
+    "backend/pyproject.toml",
+    "backend/tests/test_health.py",
+    "backend/tests/test_auth.py",
+    "frontend/next.config.ts",
+    "frontend/package.json",
+    "infra/docker-compose.yml",
+    ".github/workflows/ci.yml"
+  ],
+  "directory_structure": "backend/ - FastAPI app (app/, tests/, alembic/). frontend/ - Next.js 16 app (src/app/ with route groups). infra/ - docker-compose.yml (dev). .github/workflows/ - ci.yml."
+}

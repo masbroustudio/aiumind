@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Backend: Auth service + API endpoints. Implement the auth service layer (argon2 hashing, JWT creation/verification, refresh token rotation) and the five auth endpoints: POST /auth/register, POST /auth/login, POST /auth/logout, POST /auth/refresh, GET /auth/me. All endpoints set/clear httpOnly cookies. Include Pydantic request/response schemas and comprehensive tests.",
+  "status": "completed",
+  "steps": [
+    "Create backend/app/schemas/auth.py with Pydantic models: RegisterRequest (email, password, name), LoginRequest (email, password), UserResponse (id, email, name, avatar_url, role, is_active, is_verified, created_at), TokenPayload (sub, exp, iat, type). Also an ErrorResponse model matching the standard error envelope from docs.",
+    "Create backend/app/services/auth.py with AuthService class containing: hash_password(plain) -> str using argon2, verify_password(plain, hash) -> bool, create_access_token(user_id) -> str (JWT with sub=user_id, type=access, exp=now+ACCESS_TOKEN_TTL_MIN), create_refresh_token(user_id) -> str (JWT with sub=user_id, type=refresh, exp=now+REFRESH_TOKEN_TTL_DAYS), decode_token(token) -> TokenPayload, hash_token(raw_token) -> str (sha256 for refresh token storage).",
+    "Create backend/app/services/user.py with functions: create_user(db, email, password, name) -> User (hash password, insert, create user_settings row), get_user_by_email(db, email) -> User|None, get_user_by_id(db, user_id) -> User|None.",
+    "Create backend/app/api/v1/auth.py router with endpoints: POST /register (validate input, check email uniqueness, create user, issue tokens in cookies, return UserResponse 201), POST /login (verify credentials, issue tokens, return UserResponse), POST /logout (revoke refresh token from cookie, clear cookies, 204), POST /refresh (validate refresh cookie, check not revoked/expired, rotate: revoke old + issue new pair, set cookies, return UserResponse), GET /me (read access token cookie, decode, fetch user, return UserResponse).",
+    "Create backend/app/api/deps.py with get_current_user dependency: extract access_token from cookie (or Authorization header), decode JWT, fetch user from DB, raise 401 if invalid/expired.",
+    "Wire the auth router into backend/app/main.py under prefix /api/v1/auth.",
+    "Create backend/tests/test_auth.py with tests covering: successful registration, duplicate email 409, successful login, wrong password 401, get /me with valid token, get /me without token 401, refresh flow, logout. Use httpx AsyncClient with ASGITransport. Mock the database session with an in-memory approach or mock the service functions."
+  ],
+  "acceptance_criteria": [
+    "All five auth endpoints exist at /api/v1/auth/{register,login,logout,refresh,me}",
+    "Passwords are hashed with argon2 (never stored in plain text)",
+    "Access and refresh tokens are set as httpOnly cookies with configurable Secure and SameSite",
+    "Refresh rotation: old refresh token is revoked, new pair is issued",
+    "GET /me returns 401 when no valid access token is present",
+    "Tests in test_auth.py pass and cover the main flows",
+    "ruff check passes on the entire backend"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && ruff check .",
+    "cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && pytest tests/ -v"
+  ],
+  "blocked_reason": null,
+  "findings": "All 10 tests pass (8 auth + 2 health). email-validator was already installed via pydantic dependency. Patching get_user_by_id requires targeting the correct import location (app.api.deps for the /me endpoint, app.services.user for inline imports in refresh). FastAPI 204 responses require returning a custom Response object directly with cookies set on it, not the injected response parameter."
+}
