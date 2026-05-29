@@ -26,6 +26,15 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://:aiumind@localhost:6379/0"
     CORS_ORIGINS: str = "http://localhost:3000"
 
+    # Rate limiting
+    RATE_LIMIT_GLOBAL_PER_MIN: int = 100
+    RATE_LIMIT_AUTH_PER_MIN: int = 10
+    RATE_LIMIT_AI_PER_MIN: int = 20
+
+    # Observability
+    SENTRY_DSN: str = ""
+    ENABLE_METRICS: bool = False
+
     # Auth / JWT
     JWT_SECRET: str = _DEFAULT_JWT_SECRET
     JWT_ALGORITHM: str = "HS256"

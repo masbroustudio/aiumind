@@ -1,5 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from app.api.v1.ai import router as ai_router
 from app.api.v1.auth import router as auth_router
@@ -12,6 +15,15 @@ from app.api.v1.nodes import router as nodes_router
 from app.api.v1.search import router as search_router
 from app.api.v1.settings import router as settings_router
 from app.core.config import settings
+from app.core.logging import configure_logging
+from app.core.sentry import init_sentry
+from app.middleware.rate_limit import limiter
+from app.middleware.security_headers import SecurityHeadersMiddleware
+from app.middleware.timing import TimingMiddleware
+
+# Initialize logging and Sentry before app creation
+configure_logging()
+init_sentry()
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -19,6 +31,27 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+# Rate limiter state and exception handler
+app.state.limiter = limiter
+
+
+def _rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    retry_after = str(exc.detail.split("per")[1].strip()) if "per" in str(exc.detail) else "60"
+    response = JSONResponse(
+        {"error": f"Rate limit exceeded: {exc.detail}"},
+        status_code=429,
+    )
+    response.headers["Retry-After"] = retry_after
+    return response
+
+
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Middleware (order matters: last added = first executed)
+app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(TimingMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Add security hardening middleware (rate limiting, security headers, request-ID correlation, structured logging with structlog, Sentry integration, request timing) and enhance the health endpoint to check DB and Redis connectivity.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Step 1 - Add rate limiting config to backend/app/core/config.py: Add fields RATE_LIMIT_GLOBAL_PER_MIN (default 100), RATE_LIMIT_AUTH_PER_MIN (default 10), RATE_LIMIT_AI_PER_MIN (default 20), SENTRY_DSN (default empty string), ENABLE_METRICS (default False).",
     "Step 2 - Create backend/app/middleware/__init__.py (empty).",
