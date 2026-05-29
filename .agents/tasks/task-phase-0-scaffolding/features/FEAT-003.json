@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Create Next.js 15 frontend with Tailwind CSS v4, shadcn/ui, and a landing page that calls the backend /health endpoint",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Initialize Next.js 15 app in frontend/ directory using: cd /projects/sandbox/aiumind && pnpm create next-app frontend --typescript --tailwind --eslint --app --src-dir --import-alias '@/*' --use-pnpm --skip-install. If this fails, manually create the project structure.",
     "cd frontend && pnpm install",
