@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "chore",
   "description": "Install new backend dependencies (structlog, sentry-sdk, slowapi) and verify existing tests still pass with the updated dependency set.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Add the following dependencies to backend/pyproject.toml [project.dependencies]: structlog>=24.0, sentry-sdk[fastapi]>=2.0, slowapi>=0.1.9",
     "Run: cd backend && uv pip install -e '.[dev]' to install everything",
@@ -20,5 +20,5 @@
     "cd backend && uv run ruff check ."
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 72 tests pass. 4 pre-existing E501 lint errors in tests/test_chat.py (lines 232, 236, 281, 284) unrelated to this change. sentry-sdk was already present as a transitive dependency and got properly declared. uv.lock file was generated and committed for reproducibility."
 }
