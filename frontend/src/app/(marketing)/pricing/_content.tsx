@@ -4,13 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-  transition: { duration: 0.5 },
-};
+import { fadeInUp } from "@/lib/motion-variants";
 
 const freeFeatures = [
   "Unlimited nodes",

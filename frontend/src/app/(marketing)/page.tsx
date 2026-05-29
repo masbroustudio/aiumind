@@ -15,13 +15,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-  transition: { duration: 0.5 },
-};
+import { fadeInUp } from "@/lib/motion-variants";
 
 /* ─── Hero Background ─── */
 function HeroBackground() {
@@ -380,16 +374,16 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-sm font-medium text-muted-foreground">
-            Trusted by knowledge workers worldwide
+            Built for knowledge workers
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-8 text-muted-foreground">
             <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">10k+</p>
-              <p className="text-xs text-muted-foreground">Nodes created</p>
+              <p className="text-2xl font-bold text-foreground">Unlimited</p>
+              <p className="text-xs text-muted-foreground">Nodes</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">5k+</p>
-              <p className="text-xs text-muted-foreground">Connections made</p>
+              <p className="text-2xl font-bold text-foreground">Instant</p>
+              <p className="text-xs text-muted-foreground">Connections</p>
             </div>
             <div className="text-center">
               <p className="text-2xl font-bold text-foreground">3</p>
