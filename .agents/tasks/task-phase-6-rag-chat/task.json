@@ -1,9 +1,14 @@
 {
   "task_id": "task-phase-6-rag-chat",
   "task_description": "Implement Phase 6 (RAG Chat with Memory & Citations) - chat_threads/chat_messages models + migration, retrieval pipeline (embed -> vector search -> fuse -> threshold -> context assembly), /chat/stream SSE endpoint, thread CRUD, short-term memory window, and frontend /chat page with thread sidebar, streaming messages, citation chips, and suggested prompts.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002"],
   "blocked_reason": null,
-  "review_fixes_applied": true,
-  "review_findings": "All 7 review issues addressed in commit ccac11e: duplicate question in prompt, N+1 queries, thread updated_at staleness, token counting comment, silent commit failure TODO, thread ownership HTTP 404, and fetchThreads envelope mismatch."
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "All 64 backend tests pass (7 new chat tests + 57 existing). Frontend builds successfully with /chat route generated. Ruff lint passes. Semantic review APPROVED on v2."
+  }
 }
