@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Frontend AI features: streaming helper for SSE consumption, summarize button on node detail page, auto-tag button in node form, provider status pill on dashboard. Includes new lib/ai.ts, hooks/use-ai.ts, and component additions.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Step 1 - Create frontend/src/lib/ai.ts: Define types (SummarizeRequest, TagsRequest, TagsResponse, ProviderStatus, ProvidersResponse). Implement streamSummarize(request: SummarizeRequest, onToken: (delta: string) => void, onDone?: (meta: object) => void) function that uses fetch with credentials:'include' to POST /api/v1/ai/summarize, reads the response body as a ReadableStream, parses SSE lines (event: token with JSON data.delta, event: done with metadata). Implement fetchTags(request: TagsRequest) -> Promise<TagsResponse> using apiFetch. Implement fetchProviders() -> Promise<ProvidersResponse> using apiFetch.",
     "Step 2 - Create frontend/src/hooks/use-ai.ts: useProviders() hook using React Query to call fetchProviders. useTags() mutation hook wrapping fetchTags. No hook needed for streaming summarize (it uses imperative callback pattern).",
@@ -25,5 +25,5 @@
     "cd frontend && pnpm build"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All files created and modified as planned. TypeScript type-check and Next.js build both pass cleanly. Used Loader2 from lucide-react for spinner states (no existing spinner component in the project). Used react-hook-form watch/setValue for auto-tag form integration."
 }
