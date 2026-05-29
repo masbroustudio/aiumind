@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Interactive force-directed Graph page with filters, tooltips, and navigation",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Step 1: Install react-force-graph-2d in frontend: pnpm add react-force-graph-2d. Also install @types for it if available or create a type declaration.",
     "Step 2: Create frontend/src/hooks/use-graph.ts with useGraph() hook using React Query calling fetchGraph() from lib/graph.ts",
