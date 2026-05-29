@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Frontend AI features: streaming helper for SSE consumption, summarize button on node detail page, auto-tag button in node form, provider status pill on dashboard. Includes new lib/ai.ts, hooks/use-ai.ts, and component additions.",
+  "status": "in_progress",
+  "steps": [
+    "Step 1 - Create frontend/src/lib/ai.ts: Define types (SummarizeRequest, TagsRequest, TagsResponse, ProviderStatus, ProvidersResponse). Implement streamSummarize(request: SummarizeRequest, onToken: (delta: string) => void, onDone?: (meta: object) => void) function that uses fetch with credentials:'include' to POST /api/v1/ai/summarize, reads the response body as a ReadableStream, parses SSE lines (event: token with JSON data.delta, event: done with metadata). Implement fetchTags(request: TagsRequest) -> Promise<TagsResponse> using apiFetch. Implement fetchProviders() -> Promise<ProvidersResponse> using apiFetch.",
+    "Step 2 - Create frontend/src/hooks/use-ai.ts: useProviders() hook using React Query to call fetchProviders. useTags() mutation hook wrapping fetchTags. No hook needed for streaming summarize (it uses imperative callback pattern).",
+    "Step 3 - Add a 'Summarize' button to the node detail page (frontend/src/app/(app)/nodes/[id]/page.tsx). When clicked, call streamSummarize with the node's content. Show a card below the content area that displays tokens as they stream in. Show a loading state while streaming. Handle empty content gracefully (disable button if no content).",
+    "Step 4 - Add an 'Auto-tag' button next to the tags input in the node form sheet (frontend/src/components/nodes/node-form-sheet.tsx). When clicked, call fetchTags with the current title and content values from the form. On success, set the tags input value to the returned tags joined by comma. Show loading state on the button while fetching. Disable if title is empty.",
+    "Step 5 - Add a provider status indicator to the dashboard page (frontend/src/app/(app)/dashboard/page.tsx). Call useProviders() hook to get provider health. Display a small section showing each provider name with a green/red dot indicating healthy/unhealthy status, and the model name. Handle loading and error states.",
+    "Step 6 - Ensure TypeScript compiles cleanly: run pnpm exec tsc --noEmit and fix any type errors."
+  ],
+  "acceptance_criteria": [
+    "frontend/src/lib/ai.ts exports streamSummarize, fetchTags, fetchProviders",
+    "frontend/src/hooks/use-ai.ts exports useProviders and useTags hooks",
+    "Node detail page shows a Summarize button that triggers streaming display",
+    "Node form sheet has Auto-tag button that populates tags from AI",
+    "Dashboard shows provider status pills with health indicators",
+    "pnpm exec tsc --noEmit passes without errors",
+    "pnpm build completes successfully"
+  ],
+  "verification": [
+    "cd frontend && pnpm exec tsc --noEmit",
+    "cd frontend && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

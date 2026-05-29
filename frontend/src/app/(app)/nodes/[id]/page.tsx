@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Trash2, Link as LinkIcon } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Link as LinkIcon, Sparkles, Loader2 } from "lucide-react";
 import { useNode } from "@/hooks/use-nodes";
 import { useEdges, useCreateEdge, useDeleteEdge } from "@/hooks/use-edges";
 import { useNodes } from "@/hooks/use-nodes";
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { streamSummarize } from "@/lib/ai";
 import Link from "next/link";
 
 export default function NodeDetailPage() {
@@ -30,6 +32,29 @@ export default function NodeDetailPage() {
   const [showAddEdge, setShowAddEdge] = useState(false);
   const [targetId, setTargetId] = useState("");
   const [relation, setRelation] = useState("related");
+
+  // Summarize state
+  const [summaryText, setSummaryText] = useState("");
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summaryMeta, setSummaryMeta] = useState<Record<string, unknown> | null>(null);
+
+  const handleSummarize = useCallback(async () => {
+    if (!node?.content) return;
+    setSummaryText("");
+    setSummaryMeta(null);
+    setIsSummarizing(true);
+    try {
+      await streamSummarize(
+        { content: node.content },
+        (delta) => setSummaryText((prev) => prev + delta),
+        (meta) => setSummaryMeta(meta)
+      );
+    } catch {
+      setSummaryText("Failed to generate summary. Please try again.");
+    } finally {
+      setIsSummarizing(false);
+    }
+  }, [node?.content]);
 
   const handleAddEdge = async () => {
     if (!targetId) return;
@@ -133,6 +158,46 @@ export default function NodeDetailPage() {
           <p className="whitespace-pre-wrap text-sm text-foreground/90">{node.content}</p>
         </div>
       )}
+
+      {/* Summarize */}
+      <div className="flex flex-col gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSummarize}
+          disabled={!node.content || isSummarizing}
+          className="w-fit"
+        >
+          {isSummarizing ? (
+            <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+          ) : (
+            <Sparkles className="size-4" data-icon="inline-start" />
+          )}
+          {isSummarizing ? "Summarizing..." : "Summarize"}
+        </Button>
+
+        {(summaryText || isSummarizing) && (
+          <Card size="sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Sparkles className="size-3.5 text-gold" />
+                AI Summary
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="whitespace-pre-wrap text-sm text-foreground/90">
+                {summaryText}
+                {isSummarizing && <span className="animate-pulse">|</span>}
+              </p>
+              {summaryMeta && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Provider: {String(summaryMeta.provider || "unknown")}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       {/* Meta */}
       <div className="flex flex-col gap-1 text-xs text-muted-foreground">

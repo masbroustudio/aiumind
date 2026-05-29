@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-5-llm-router",
+  "task_description": "Implement Phase 5 of aiumind: LLM Router with provider adapters (Cerebras, Groq, Gemini), fallback chain, Redis caching, usage logging, AI endpoints (summarize streaming, tags structured, providers health), and frontend AI features (streaming summarize on node detail, auto-tag in form, provider status on dashboard).",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

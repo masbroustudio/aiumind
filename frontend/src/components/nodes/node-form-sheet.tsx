@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { Loader2, Wand2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { useCreateNode, useUpdateNode } from "@/hooks/use-nodes";
+import { useTags } from "@/hooks/use-ai";
 import type { Node } from "@/lib/nodes";
 
 const NODE_TYPES = [
@@ -41,12 +43,15 @@ interface NodeFormSheetProps {
 export function NodeFormSheet({ open, onOpenChange, editNode }: NodeFormSheetProps) {
   const createMutation = useCreateNode();
   const updateMutation = useUpdateNode();
+  const tagsMutation = useTags();
   const isEditing = !!editNode;
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<NodeFormValues>({
     defaultValues: {
@@ -56,6 +61,18 @@ export function NodeFormSheet({ open, onOpenChange, editNode }: NodeFormSheetPro
       tags: "",
     },
   });
+
+  const titleValue = watch("title");
+  const contentValue = watch("content");
+
+  const handleAutoTag = async () => {
+    if (!titleValue) return;
+    const result = await tagsMutation.mutateAsync({
+      title: titleValue,
+      content: contentValue || undefined,
+    });
+    setValue("tags", result.tags.join(", "));
+  };
 
   useEffect(() => {
     if (editNode) {
@@ -145,7 +162,24 @@ export function NodeFormSheet({ open, onOpenChange, editNode }: NodeFormSheetPro
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="tags">Tags</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="tags">Tags</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleAutoTag}
+                  disabled={!titleValue || tagsMutation.isPending}
+                  className="h-6 px-2 text-xs"
+                >
+                  {tagsMutation.isPending ? (
+                    <Loader2 className="size-3 animate-spin" data-icon="inline-start" />
+                  ) : (
+                    <Wand2 className="size-3" data-icon="inline-start" />
+                  )}
+                  Auto-tag
+                </Button>
+              </div>
               <Input
                 id="tags"
                 placeholder="ai, research, ideas (comma-separated)"
