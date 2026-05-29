@@ -21,6 +21,17 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://:aiumind@localhost:6379/0"
     CORS_ORIGINS: str = "http://localhost:3000"
 
+    # Auth / JWT
+    JWT_SECRET: str = "change-me-please-use-a-long-random-string"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_TTL_MIN: int = 15
+    REFRESH_TOKEN_TTL_DAYS: int = 14
+
+    # Cookie
+    COOKIE_DOMAIN: str = ""
+    COOKIE_SECURE: bool = False
+    COOKIE_SAMESITE: str = "lax"
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
