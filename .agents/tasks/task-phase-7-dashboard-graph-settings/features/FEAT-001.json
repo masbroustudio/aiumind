@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend API endpoints for dashboard stats, user settings, data export, and data deletion",
+  "status": "in_progress",
+  "steps": [
+    "Step 1: Create backend/app/schemas/settings.py with Pydantic models: UserSettingsResponse (preferred_provider, preferred_model, theme), UserSettingsUpdate (all optional fields), DashboardStatsResponse (total_nodes, total_edges, avg_links, most_common_type, type_distribution dict, recent_nodes list), ExportDataResponse (user info, nodes, edges, threads, messages)",
+    "Step 2: Create backend/app/api/v1/dashboard.py with GET /dashboard/stats endpoint that queries node count, edge count, calculates avg links per node, finds most common type, returns type distribution (group by node_type), and returns last 10 nodes with their types. Use get_current_user dependency. Query directly with SQLAlchemy in the route or create a small service.",
+    "Step 3: Create backend/app/api/v1/settings.py with: GET /users/me/settings (return user_settings row for current user), PATCH /users/me/settings (update fields: preferred_provider, preferred_model, theme), GET /users/me/export (export all user data as JSON - nodes, edges, chat threads, messages), DELETE /users/me/data (delete all user nodes, edges, chunks, threads, messages but keep the user account)",
+    "Step 4: Register the new routers in backend/app/main.py: dashboard_router at /api/v1/dashboard, settings_router at /api/v1/users",
+    "Step 5: Create backend/tests/test_dashboard.py with tests for GET /dashboard/stats (empty state returns zeros, with data returns correct counts and distribution)",
+    "Step 6: Create backend/tests/test_settings.py with tests for GET /users/me/settings, PATCH /users/me/settings, GET /users/me/export, DELETE /users/me/data"
+  ],
+  "acceptance_criteria": [
+    "GET /api/v1/dashboard/stats returns total_nodes, total_edges, avg_links, most_common_type, type_distribution, recent_nodes",
+    "GET /api/v1/users/me/settings returns the user settings",
+    "PATCH /api/v1/users/me/settings updates and returns settings",
+    "GET /api/v1/users/me/export returns all user data as JSON",
+    "DELETE /api/v1/users/me/data removes all user content but keeps account",
+    "All new tests pass with pytest"
+  ],
+  "verification": [
+    "cd /projects/sandbox/aiumind/backend && python -m pytest tests/test_dashboard.py tests/test_settings.py -x --tb=short",
+    "cd /projects/sandbox/aiumind/backend && python -m pytest tests/ -x --tb=short"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
