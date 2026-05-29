@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Frontend: Chat page with thread sidebar, streaming messages, citation chips, and suggested prompts. This feature implements the complete /chat UI with thread management, real-time streaming display, and citation links to source nodes.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "1. Create frontend/src/lib/chat.ts - API layer with types and functions: ChatThread(id, title, created_at, updated_at), ChatMessage(id, thread_id, role, content, provider, model, cited_node_ids, tokens_in, tokens_out, created_at), ThreadDetail(thread + messages). Functions: fetchThreads(), createThread(title?), fetchThread(id), deleteThread(id), streamChat(params: {thread_id?, question, preferred_provider?}, callbacks: {onMeta, onToken, onCitations, onDone, onError}) using raw fetch with SSE parsing (follow the pattern in frontend/src/lib/ai.ts streamSummarize).",
     "2. Create frontend/src/hooks/use-chat.ts - TanStack Query hooks: useThreads() (query key ['threads']), useThread(id) (query key ['threads', id]), useCreateThread() mutation (invalidates ['threads']), useDeleteThread() mutation (invalidates ['threads']). Follow the pattern in frontend/src/hooks/use-nodes.ts.",
