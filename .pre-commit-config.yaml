@@ -8,12 +8,6 @@ repos:
       - id: ruff-format
         files: ^backend/
 
-  - repo: https://github.com/psf/black
-    rev: 24.10.0
-    hooks:
-      - id: black
-        files: ^backend/
-
   - repo: https://github.com/pre-commit/mirrors-eslint
     rev: v9.15.0
     hooks:

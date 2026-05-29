@@ -1,9 +1,13 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file="../.env",
+        env_file=str(_ENV_FILE),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -14,7 +18,7 @@ class Settings(BaseSettings):
     FRONTEND_BASE_URL: str = "http://localhost:3000"
     LOG_LEVEL: str = "info"
     DATABASE_URL: str = "postgresql+asyncpg://aiumind:aiumind@localhost:5432/aiumind"
-    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_URL: str = "redis://:aiumind@localhost:6379/0"
     CORS_ORIGINS: str = "http://localhost:3000"
 
     @property
