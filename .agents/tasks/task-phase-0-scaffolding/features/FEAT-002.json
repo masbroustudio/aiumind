@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Create FastAPI backend with /health endpoint, pydantic-settings config, and CORS setup",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create backend/pyproject.toml with project name 'aiumind-backend', Python >=3.11, dependencies: fastapi[standard]>=0.115, uvicorn[standard]>=0.30, pydantic>=2.0, pydantic-settings>=2.0, python-dotenv>=1.0. Dev dependencies: ruff>=0.5, black>=24, pyright>=1.1, pytest>=8, httpx>=0.27. Include [tool.ruff] config with line-length=100 and select=['E','F','W','I']. Include [tool.black] config with line-length=100. Include [tool.pyright] with pythonVersion='3.11' and typeCheckingMode='basic'.",
     "Create backend/app/__init__.py (empty)",
@@ -31,5 +31,5 @@
     "Run: cd /projects/sandbox/aiumind/backend && source .venv/bin/activate && python -m pytest tests/ -v"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Used hatchling build backend - required [tool.hatch.build.targets.wheel] packages=['app'] since package dir doesn't match project name. Moved ruff 'select' to [tool.ruff.lint] section to avoid deprecation warning. pytest-asyncio 1.4.0 installed with asyncio_mode=auto works correctly."
 }
