@@ -1,0 +1,14 @@
+{
+  "task_id": "task-phase-0-scaffolding",
+  "task_description": "Implement Phase 0 of aiumind full-stack modernization: monorepo layout, Docker Compose infra, FastAPI backend with /health, Next.js 15 frontend with dark theme and health check page, pre-commit config, and GitHub Actions CI",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "Backend: ruff check passes, pytest 2/2 tests pass. Frontend: pnpm lint passes, pnpm build succeeds. Tests exercise actual FastAPI app via ASGI transport and validate response data."
+  }
+}
