@@ -144,6 +144,17 @@ async def chat_stream(
     current_user: User = Depends(get_current_user),
 ):
     """Stream a RAG chat answer via SSE."""
+
+    # Validate thread ownership before entering the streaming generator
+    # so that we can return a proper HTTP 404 instead of an SSE error event.
+    if body.thread_id is not None:
+        thread = await chat_repo.get_thread_by_id(db, body.thread_id, current_user.id)
+        if not thread:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Thread not found",
+            )
+
     chat_service = await get_chat_service()
 
     async def event_stream():

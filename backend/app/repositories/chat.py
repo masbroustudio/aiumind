@@ -1,5 +1,6 @@
 import uuid
 
+import sqlalchemy as sa
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -109,3 +110,12 @@ async def get_recent_messages(
     # Return in chronological order
     messages.reverse()
     return messages
+
+
+async def touch_thread(db: AsyncSession, thread_id: uuid.UUID) -> None:
+    """Update the thread's updated_at timestamp to reflect new activity."""
+    await db.execute(
+        sa.update(ChatThread)
+        .where(ChatThread.id == thread_id)
+        .values(updated_at=sa.func.now())
+    )

@@ -33,7 +33,8 @@ export interface ThreadDetail {
 // --- API functions ---
 
 export async function fetchThreads(): Promise<ChatThread[]> {
-  return apiFetch<ChatThread[]>("/chat/threads");
+  const data = await apiFetch<{ threads: ChatThread[] }>("/chat/threads");
+  return data.threads;
 }
 
 export async function createThread(title?: string): Promise<ChatThread> {
