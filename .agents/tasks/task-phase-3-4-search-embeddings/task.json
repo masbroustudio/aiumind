@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase-3-4-search-embeddings",
+  "task_description": "Implement Phase 3 (Lexical Search endpoint + /search page) and Phase 4 (Embeddings, node_chunks model, chunking, hybrid search with RRF fusion, suggest-links) for the aiumind knowledge management app.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
